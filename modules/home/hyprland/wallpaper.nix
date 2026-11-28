@@ -4,7 +4,7 @@
   hostName,
   ...
 }: let
-  wallpaperDir = "${config.home.homeDirectory}/.dotfiles/assets/wallpapers/${hostName}";
+  wallpaperDir = "${config.xdg.dataHome}/wallpapers/${hostName}";
 
   wallpaperControl = pkgs.writeShellApplication {
     name = "wallpaper-control";

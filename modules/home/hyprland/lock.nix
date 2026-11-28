@@ -11,7 +11,7 @@
     if hostName == "ankylosaurus"
     then "jpg"
     else "png";
-  wallpaper = "${config.home.homeDirectory}/.dotfiles/assets/wallpapers/${hostName}/lock.${extension}";
+  wallpaper = "${config.xdg.dataHome}/wallpapers/${hostName}/lock.${extension}";
 in {
   home.packages = with pkgs; [
     hyprlock
