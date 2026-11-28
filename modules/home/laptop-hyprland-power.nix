@@ -13,7 +13,7 @@
     done
 
     STATE_FILE="''${XDG_RUNTIME_DIR:-/tmp}/battery-hypr-state"
-    if [ "$(cat "$STATE_FILE" 2>/dev/null)" = "$STATE" ]; then
+    if [ "''${1:-}" != "--force" ] && [ "$(cat "$STATE_FILE" 2>/dev/null)" = "$STATE" ]; then
       exit 0
     fi
     echo "$STATE" > "$STATE_FILE"
@@ -37,8 +37,8 @@ in {
     batteryHypr
   ];
 
-  wayland.windowManager.hyprland.settings.exec-once = [
-    "${batteryHypr}/bin/battery-hypr"
+  wayland.windowManager.hyprland.settings.exec = [
+    "${batteryHypr}/bin/battery-hypr --force"
   ];
 
   systemd.user.services.battery-hypr = {
@@ -46,7 +46,7 @@ in {
 
     Service = {
       Type = "oneshot";
-      ExecStart = "${batteryHypr}/bin/battery-hypr";
+      ExecStart = "${batteryHypr}/bin/battery-hypr --force";
     };
   };
 }
