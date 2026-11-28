@@ -6,6 +6,10 @@
                :initial '{"status":"","watts":"0.0","remaining":""}'
   "eww-power")
 
+(defpoll stats :interval "5s"
+               :initial '{"cpu":0,"temp":0,"mem_used":0,"mem_total":1,"mem_perc":0,"disk_used":0,"disk_total":1,"disk_perc":0,"down":0,"up":0,"battery":0}'
+  "eww-stats wlp0s20f3")
+
 (defwindow desktop [host]
   :monitor 0
   :stacking "bottom"
@@ -33,23 +37,25 @@
            :text "NixOS ${sysinfo.nixos} · ${sysinfo.kernel} · up ${sysinfo.uptime}")
     (box :class "note-rule")
     (metric :name "cpu"
-            :value {EWW_CPU.avg}
-            :text "${round(EWW_CPU.avg, 0)} %"
-            :extra "${EWW_TEMPS.CORETEMP_PACKAGE_ID_0} °C")
+            :value {stats.cpu}
+            :text "${stats.cpu} %"
+            :extra "${stats.temp} °C")
     (metric :name "ram"
-            :value {EWW_RAM.used_mem_perc}
-            :text "${round(EWW_RAM.used_mem / 1073741824, 1)} / ${round(EWW_RAM.total_mem / 1073741824, 0)} GiB"
-            :extra "${round(EWW_RAM.used_mem_perc, 0)} %")
+            :value {stats.mem_perc}
+            :text "${round(stats.mem_used / 1073741824, 1)} / ${round(stats.mem_total / 1073741824, 0)} GiB"
+            :extra "${stats.mem_perc} %")
     (metric :name "disk"
-            :value {EWW_DISK["/"].used_perc}
-            :text "${round(EWW_DISK['/'].used / 1073741824, 0)} / ${round(EWW_DISK['/'].total / 1073741824, 0)} GiB"
-            :extra "${round(EWW_DISK['/'].used_perc, 0)} %")
-    (netrow :iface "wlp0s20f3")
+            :value {stats.disk_perc}
+            :text "${round(stats.disk_used / 1073741824, 0)} / ${round(stats.disk_total / 1073741824, 0)} GiB"
+            :extra "${stats.disk_perc} %")
+    (netrow :iface "wlp0s20f3"
+            :down {stats.down}
+            :up {stats.up})
     (metric :name "power"
-            :value {EWW_BATTERY.BAT0.capacity}
+            :value {stats.battery}
             :text {power.watts == "0.0"
-                     ? "${EWW_BATTERY.BAT0.capacity} %"
-                     : "${EWW_BATTERY.BAT0.capacity} % · ${power.watts} W"}
+                     ? "${stats.battery} %"
+                     : "${stats.battery} % · ${power.watts} W"}
             :extra {power.remaining == ""
                       ? power.status
                       : power.status == "charging"
@@ -74,15 +80,15 @@
            :xalign 1
            :text extra)))
 
-(defwidget netrow [iface]
+(defwidget netrow [iface down up]
   (box :class "metric"
        :orientation "h"
        :space-evenly false
     (label :class "metric-name"
            :xalign 0
            :text "net")
-    (rate :arrow "↓" :value {EWW_NET[iface].NET_DOWN})
-    (rate :arrow "↑" :value {EWW_NET[iface].NET_UP})
+    (rate :arrow "↓" :value down)
+    (rate :arrow "↑" :value up)
     (label :class "metric-extra"
            :xalign 1
            :hexpand true
