@@ -26,6 +26,7 @@ in {
 
     .note {
       padding: 24px;
+      min-width: 420px;
     }
 
     .note-title {
@@ -41,6 +42,43 @@ in {
 
     .note-meta {
       margin-top: 4px;
+      color: ${p.subtext};
+    }
+
+    .note-rule {
+      min-height: 1px;
+      margin: 12px 0;
+      background-color: ${p.muted};
+    }
+
+    .metric {
+      margin: 3px 0;
+    }
+
+    .metric-name {
+      min-width: 64px;
+      color: ${p.accent};
+    }
+
+    .metric-bar {
+      margin-right: 14px;
+    }
+
+    .metric-bar trough {
+      min-width: 140px;
+      min-height: 4px;
+      border-radius: 2px;
+      background-color: ${p.surfaceBright};
+    }
+
+    .metric-bar progress {
+      min-height: 4px;
+      border-radius: 2px;
+      background-color: ${p.accent};
+    }
+
+    .metric-extra {
+      margin-left: 16px;
       color: ${p.subtext};
     }
   '';

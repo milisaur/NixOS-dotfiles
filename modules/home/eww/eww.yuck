@@ -26,4 +26,35 @@
              :text "No. ${sysinfo.generation}"))
     (label :class "note-meta"
            :halign "start"
-           :text "NixOS ${sysinfo.nixos} · ${sysinfo.kernel} · up ${sysinfo.uptime}")))
+           :text "NixOS ${sysinfo.nixos} · ${sysinfo.kernel} · up ${sysinfo.uptime}")
+    (box :class "note-rule")
+    (metric :name "cpu"
+            :value {EWW_CPU.avg}
+            :text "${round(EWW_CPU.avg, 0)} %"
+            :extra "${EWW_TEMPS.CORETEMP_PACKAGE_ID_0} °C")
+    (metric :name "ram"
+            :value {EWW_RAM.used_mem_perc}
+            :text "${round(EWW_RAM.used_mem / 1073741824, 1)} / ${round(EWW_RAM.total_mem / 1073741824, 0)} GiB"
+            :extra "${round(EWW_RAM.used_mem_perc, 0)} %")
+    (metric :name "disk"
+            :value {EWW_DISK["/"].used_perc}
+            :text "${round(EWW_DISK['/'].used / 1073741824, 0)} / ${round(EWW_DISK['/'].total / 1073741824, 0)} GiB"
+            :extra "${round(EWW_DISK['/'].used_perc, 0)} %")))
+
+(defwidget metric [name value text extra]
+  (box :class "metric"
+       :orientation "h"
+       :space-evenly false
+    (label :class "metric-name"
+           :xalign 0
+           :text name)
+    (progress :class "metric-bar"
+              :valign "center"
+              :value value)
+    (label :class "metric-text"
+           :xalign 0
+           :hexpand true
+           :text text)
+    (label :class "metric-extra"
+           :xalign 1
+           :text extra)))
