@@ -1,3 +1,7 @@
+(defpoll sysinfo :interval "60s"
+                 :initial '{"generation":"?","nixos":"?","kernel":"?","uptime":"?"}'
+  "eww-sysinfo")
+
 (defwindow desktop [host]
   :monitor 0
   :stacking "bottom"
@@ -10,6 +14,16 @@
   (box :class "note"
        :orientation "v"
        :space-evenly false
-    (label :class "note-title"
+    (box :class "note-header"
+         :orientation "h"
+         :space-evenly false
+      (label :class "note-title"
+             :halign "start"
+             :hexpand true
+             :text host)
+      (label :class "note-number"
+             :halign "end"
+             :text "No. ${sysinfo.generation}"))
+    (label :class "note-meta"
            :halign "start"
-           :text host)))
+           :text "NixOS ${sysinfo.nixos} · ${sysinfo.kernel} · up ${sysinfo.uptime}")))
