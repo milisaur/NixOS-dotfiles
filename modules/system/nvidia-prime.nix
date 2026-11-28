@@ -48,6 +48,10 @@
     };
   };
 
+  services.udev.extraRules = ''
+    KERNEL=="card*", KERNELS=="0000:00:02.0", SUBSYSTEM=="drm", SUBSYSTEMS=="pci", SYMLINK+="dri/igpu"
+  '';
+
   environment.systemPackages = with pkgs; [
     mesa-demos
     vulkan-tools
