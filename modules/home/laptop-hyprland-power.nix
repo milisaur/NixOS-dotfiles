@@ -4,6 +4,9 @@
 
   batteryHypr = pkgs.writeShellScriptBin "battery-hypr" ''
     set -u
+        if [ "''${1:-}" != "--force" ]; then
+      sleep 2
+    fi
 
     STATE="battery"
     for supply in /sys/class/power_supply/*; do
