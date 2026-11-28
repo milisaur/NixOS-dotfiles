@@ -2,6 +2,10 @@
                  :initial '{"generation":"?","nixos":"?","kernel":"?","uptime":"?"}'
   "eww-sysinfo")
 
+(defpoll power :interval "10s"
+               :initial '{"status":"","watts":"0.0","remaining":""}'
+  "eww-power")
+
 (defwindow desktop [host]
   :monitor 0
   :stacking "bottom"
@@ -43,8 +47,14 @@
     (netrow :iface "wlp0s20f3")
     (metric :name "power"
             :value {EWW_BATTERY.BAT0.capacity}
-            :text "${EWW_BATTERY.BAT0.capacity} %"
-            :extra {EWW_BATTERY.BAT0.status})))
+            :text {power.watts == "0.0"
+                     ? "${EWW_BATTERY.BAT0.capacity} %"
+                     : "${EWW_BATTERY.BAT0.capacity} % · ${power.watts} W"}
+            :extra {power.remaining == ""
+                      ? power.status
+                      : power.status == "charging"
+                        ? "${power.remaining} to full"
+                        : "${power.remaining} left"})))
 
 (defwidget metric [name value text extra]
   (box :class "metric"

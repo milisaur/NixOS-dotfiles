@@ -11,8 +11,14 @@
     runtimeInputs = [pkgs.coreutils];
     text = builtins.readFile ./eww/sysinfo.sh;
   };
+
+  powerScript = pkgs.writeShellApplication {
+    name = "eww-power";
+    runtimeInputs = [pkgs.coreutils];
+    text = builtins.readFile ./eww/power.sh;
+  };
 in {
-  home.packages = [pkgs.eww sysinfoScript];
+  home.packages = [pkgs.eww sysinfoScript powerScript];
 
   xdg.configFile."eww/eww.yuck".source = ./eww/eww.yuck;
 
