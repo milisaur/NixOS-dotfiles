@@ -1,32 +1,34 @@
 # NixOS-dotfiles
 
-A declarative NixOS configuration for multiple machines, built with flakes and Home Manager.
+My NixOS configuration for three machines, built with flakes and Home Manager.
 
-The repository contains both the system and the user configuration. Host-specific settings are kept separate from shared modules, so each machine only selects the parts it needs.
+System and user config live in one repo. Everything shared is a module, and each host only imports what it needs.
 
 ## Project Status
 
-The configuration is in daily use on three machines and changes frequently. It is tailored to my hardware and is not intended to work on other systems without adjustments.
+In daily use and changing all the time. It is built for my hardware, so it will not work anywhere else without adjustments.
 
 ## Machines
 
-| Host | Purpose |
-|---|---|
-| `ankylosaurus` | Gaming desktop |
-| `spinosaurus` | University and development laptop |
-| `uniraptor` | University and development desktop |
+All hosts are named after dinosaurs. `uniraptor` is the one that goes to university.
+
+| Host           | Purpose                                                       |
+| -------------- | ------------------------------------------------------------- |
+| `ankylosaurus` | Gaming desktop. Four monitors, because three were not enough. |
+| `spinosaurus`  | University and development laptop                             |
+| `uniraptor`    | University and development desktop                            |
 
 ## Features
 
-- Flake-based configuration with pinned inputs.
-- Home Manager integrated as a NixOS module, so one rebuild applies system and user configuration.
-- Shared modules that each host imports individually.
-- Hyprland on Wayland with Waybar, Rofi, Kitty and Mako.
-- Neovim configured through Nixvim, including LSP, completion and debugging.
-- A single colour palette used by all themed programs.
-- Laptop power management with separate AC and battery behaviour.
-- Local LLM setup on the laptop using Ollama and Open WebUI.
-- Custom packages for MARS, HADES, ASM-Simulator and Lumo.
+- Flakes with pinned inputs.
+- Home Manager as a NixOS module, one rebuild for system and user.
+- Shared modules, picked per host.
+- Hyprland with Waybar, Rofi, Kitty and Mako.
+- Neovim through Nixvim, with LSP, completion and debugging.
+- One colour palette for every themed program. Currently orange. Very orange.
+- Laptop power management, different on AC and on battery.
+- Local LLM setup on the laptop with Ollama and Open WebUI.
+- Own packages for MARS, HADES, ASM-Simulator and Lumo.
 
 ## Installation
 
@@ -50,11 +52,9 @@ git clone git@github.com:milisaur/NixOS-dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-The repository has to be located at `~/.dotfiles`, because the wallpaper and lock screen modules refer to that path.
+For a new machine, copy one of the folders in `hosts/`, swap in your own `hardware-configuration.nix`, change the hostname in `configuration.nix` and add the host to `flake.nix`.
 
-To add a machine, copy an existing folder in `hosts/`, replace `hardware-configuration.nix`, change the hostname in `configuration.nix` and add the host to `flake.nix`.
-
-Build and activate the configuration:
+Rebuild:
 
 ```bash
 sudo nixos-rebuild switch --flake .#<hostname>
@@ -62,23 +62,23 @@ sudo nixos-rebuild switch --flake .#<hostname>
 
 ## Usage
 
-Stage the changes and rebuild:
+Stage and rebuild:
 
 ```bash
 git add .
 sudo nixos-rebuild switch --flake .#<hostname>
 ```
 
-Commit once the rebuild has succeeded:
+Commit when the rebuild went through:
 
 ```bash
 git commit -m "message"
 git push
 ```
 
-New files have to be staged before the rebuild, as flakes only include tracked files.
+New files have to be staged first, flakes only see tracked files.
 
-Format the Nix files:
+Format:
 
 ```bash
 nix fmt
@@ -103,29 +103,30 @@ NixOS-dotfiles/
 └── LICENSE
 ```
 
-| Path | Purpose |
-|---|---|
-| `flake.nix` | Entry point, defines the inputs and one configuration per host |
-| `hosts/<hostname>/nixos/` | System configuration and hardware configuration of a machine |
-| `hosts/<hostname>/home-manager/` | User configuration of a machine |
-| `modules/system/` | Shared NixOS modules |
-| `modules/home/` | Shared Home Manager modules |
-| `pkgs/` | Custom packages |
-| `assets/` | Files used by the custom packages, and the wallpapers |
+| Path                             | Purpose                                            |
+| -------------------------------- | -------------------------------------------------- |
+| `flake.nix`                      | Entry point, inputs and one configuration per host |
+| `hosts/<hostname>/nixos/`        | System and hardware configuration of a machine     |
+| `hosts/<hostname>/home-manager/` | User configuration of a machine                    |
+| `modules/system/`                | Shared NixOS modules                               |
+| `modules/home/`                  | Shared Home Manager modules                        |
+| `pkgs/`                          | Own packages                                       |
+| `assets/`                        | Files the own packages need                        |
 
 ## Theming
 
-Colours, font, gaps and border radii are defined once in `modules/home/palette.nix`. The themed modules import this file, so a changed value is applied everywhere after the next rebuild.
+Colours, font, gaps and radii are set once in `modules/home/palette.nix`. The themed modules import that file, so one changed value shows up everywhere after the next rebuild.
 
-Wallpapers are not tracked. They are expected in `assets/wallpapers/<hostname>/`, with the lock screen image named `lock.png` (`lock.jpg` on `ankylosaurus`).
+Wallpapers are not in the repo. They go in `~/.local/share/wallpapers/<hostname>/`, the lock screen image is `lock.png` (`lock.jpg` on `ankylosaurus`).
 
 ## Known Limitations
 
-- The configuration is not plug-and-play.
-- Several modules contain hardware-specific values, such as PCI bus IDs and monitor layouts.
-- The repository path `~/.dotfiles` is hard-coded in two modules.
+- Not plug-and-play.
+- Hardware-specific values in several modules, like PCI bus IDs and monitor layouts.
 - Some modules are still experimental.
+- Keyboard layout is NeoQWERTZ. Good luck finding the brackets.
+- The G-keys on my keyboard type brackets. Yes, on purpose.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+MIT, see [LICENSE](LICENSE).
