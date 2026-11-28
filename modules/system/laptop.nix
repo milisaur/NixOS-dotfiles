@@ -86,6 +86,8 @@ in {
     applyLaptopPower
   ];
 
+  services.upower.enable = true;
+
   systemd.services.laptop-power-apply = {
     description = "Apply system laptop AC/battery power profile";
     wantedBy = ["multi-user.target"];
