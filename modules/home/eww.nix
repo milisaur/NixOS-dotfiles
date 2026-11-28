@@ -81,6 +81,10 @@ in {
       margin-left: 16px;
       color: ${p.subtext};
     }
+
+        .metric-rate {
+      min-width: 120px;
+    }
   '';
 
   wayland.windowManager.hyprland.settings.exec-once = [

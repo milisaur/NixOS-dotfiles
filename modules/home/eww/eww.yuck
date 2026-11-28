@@ -39,7 +39,12 @@
     (metric :name "disk"
             :value {EWW_DISK["/"].used_perc}
             :text "${round(EWW_DISK['/'].used / 1073741824, 0)} / ${round(EWW_DISK['/'].total / 1073741824, 0)} GiB"
-            :extra "${round(EWW_DISK['/'].used_perc, 0)} %")))
+            :extra "${round(EWW_DISK['/'].used_perc, 0)} %")
+    (netrow :iface "wlp0s20f3")
+    (metric :name "power"
+            :value {EWW_BATTERY.BAT0.capacity}
+            :text "${EWW_BATTERY.BAT0.capacity} %"
+            :extra {EWW_BATTERY.BAT0.status})))
 
 (defwidget metric [name value text extra]
   (box :class "metric"
@@ -58,3 +63,24 @@
     (label :class "metric-extra"
            :xalign 1
            :text extra)))
+
+(defwidget netrow [iface]
+  (box :class "metric"
+       :orientation "h"
+       :space-evenly false
+    (label :class "metric-name"
+           :xalign 0
+           :text "net")
+    (rate :arrow "↓" :value {EWW_NET[iface].NET_DOWN})
+    (rate :arrow "↑" :value {EWW_NET[iface].NET_UP})
+    (label :class "metric-extra"
+           :xalign 1
+           :hexpand true
+           :text iface)))
+
+(defwidget rate [arrow value]
+  (label :class "metric-rate"
+         :xalign 0
+         :text {value >= 1048576
+                  ? "${arrow} ${round(value / 1048576, 1)} MB/s"
+                  : "${arrow} ${round(value / 1024, 0)} kB/s"}))
