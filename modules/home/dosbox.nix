@@ -9,7 +9,7 @@
 
   xdg.configFile."dosbox/dosbox-staging.conf".text = ''
     [dos]
-    keyboard_layout = gr
+    keyboard_layout = de
 
     [autoexec]
     mount c ${config.home.homeDirectory}/dos

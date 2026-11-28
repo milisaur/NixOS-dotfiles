@@ -34,6 +34,7 @@
     ../../../modules/home/obs.nix
     ../../../modules/home/monospace.nix
     ../../../modules/home/cli-colors.nix
+    ../../../modules/home/keyboard-layers.nix
   ];
 
   home.username = "mili";
