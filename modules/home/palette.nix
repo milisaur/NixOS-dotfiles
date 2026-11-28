@@ -39,7 +39,7 @@
   border = 2;
   opacity = {
     panel = 0.88;
-    terminal = 0.95;
+    terminal = 0.85;
   };
   fontSize = {
     ui = 13;

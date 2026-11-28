@@ -13,7 +13,7 @@ in {
 
       window_padding_width = 8;
 
-      background_opacity = 0.95;
+      background_opacity = p.opacity.terminal;
 
       scrollback_lines = 10000;
 
