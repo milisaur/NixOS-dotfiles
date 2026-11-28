@@ -44,5 +44,6 @@
   fontSize = {
     ui = 13;
     terminal = 10;
+    title = 18;
   };
 }

@@ -1,0 +1,15 @@
+(defwindow desktop [host]
+  :monitor 0
+  :stacking "bottom"
+  :exclusive false
+  :focusable false
+  :geometry (geometry :anchor "center")
+  (note :host host))
+
+(defwidget note [host]
+  (box :class "note"
+       :orientation "v"
+       :space-evenly false
+    (label :class "note-title"
+           :halign "start"
+           :text host)))
