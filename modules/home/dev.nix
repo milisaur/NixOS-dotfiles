@@ -41,6 +41,7 @@
     playerctl
     usbutils
     wev
+    cryptomator
 
     # Archives
     unzip
