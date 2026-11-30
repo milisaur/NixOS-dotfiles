@@ -41,7 +41,21 @@
     playerctl
     usbutils
     wev
-    cryptomator
+
+    (writeShellApplication {
+      name = "tresor";
+      runtimeInputs = [cryptomator-cli];
+      text = ''
+        mkdir -p "$HOME/tresor"
+        read -rsp "Passwort: " pw
+        echo
+        printf '%s\n' "$pw" | cryptomator-cli unlock \
+          --password:stdin \
+          --mounter=org.cryptomator.frontend.fuse.mount.LinuxFuseMountProvider \
+          --mountPoint="$HOME/tresor" \
+          "$HOME/Nextcloud/tresor"
+      '';
+    })
 
     # Archives
     unzip
