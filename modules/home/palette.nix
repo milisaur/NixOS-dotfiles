@@ -24,8 +24,8 @@
   magentaBright = "#e2a3b4";
   cyan = "#89b482";
   cyanBright = "#a6cba0";
-  font = "JetBrainsMono Nerd Font";
-  fontPackage = "jetbrains-mono";
+  font = "AtkynsonMono Nerd Font";
+  fontPackage = "atkynson-mono";
 
   radius = {
     sm = 8;

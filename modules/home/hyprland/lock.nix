@@ -29,6 +29,7 @@ in {
       monitor =
       text = $TIME
       font_size = 60
+      font_family = ${p.font}
       color = rgba(255,255,255,1)
       position = 0, 120
       halign = center
