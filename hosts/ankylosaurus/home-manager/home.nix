@@ -33,7 +33,6 @@
     ../../../modules/home/zettlr.nix
     ../../../modules/home/cli-colors.nix
     ../../../modules/home/monospace.nix
-    ../../../modules/home/palette.nix
   ];
 
   home.username = "mili";

@@ -1,19 +1,16 @@
 {...}: {
   wayland.windowManager.hyprland.settings = {
     monitor = [
-      "DP-1,1920x1080@60,0x0,1"
-      "DP-3,1920x1080@60,1920x0,1"
-      "HDMI-A-1,1920x1080@60,3840x0,1"
-      "DP-2,1680x1050@74.89,5760x0,1"
+      "desc:BNQ BenQ GL2780 ET24L00712SL0,1920x1080@60,0x0,1"
+      "desc:HP Inc. HP 27o 3CQ8261R5J,1920x1080@60,1920x0,1"
+      "desc:Samsung Electric Company S24F350 H4ZM906642,1920x1080@60,3840x0,1"
+      ",preferred,auto,1"
     ];
 
-    #     "ckb-next -b"
-
     workspace = [
-      "1, monitor:DP-1, default:true"
-      "2, monitor:DP-3, default:true"
-      "3, monitor:HDMI-A-1, default:true"
-      "4, monitor:DP-2, default:true"
+      "1, monitor:desc:BNQ BenQ GL2780 ET24L00712SL0, default:true"
+      "2, monitor:desc:HP Inc. HP 27o 3CQ8261R5J, default:true"
+      "3, monitor:desc:Samsung Electric Company S24F350 H4ZM906642, default:true"
     ];
 
     input = {
