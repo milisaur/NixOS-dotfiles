@@ -5,5 +5,6 @@
     digikam
     darktable
     rawtherapee
+    kdePackages.kdenlive
   ];
 }
