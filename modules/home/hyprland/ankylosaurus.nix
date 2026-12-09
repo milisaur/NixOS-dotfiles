@@ -1,4 +1,4 @@
-{...}: {
+{lib, ...}: {
   wayland.windowManager.hyprland.settings = {
     monitor = [
       "desc:BNQ BenQ GL2780 ET24L00712SL0,1920x1080@60,0x0,1"
@@ -18,5 +18,9 @@
       kb_variant = "neo_qwertz";
       follow_mouse = 1;
     };
+
+    exec-once = lib.mkAfter [
+      "ckb-next -b"
+    ];
   };
 }

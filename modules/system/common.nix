@@ -14,7 +14,7 @@
     ];
   };
 
-  time.timeZone = "America/Chicago";
+  time.timeZone = "Europe/Berlin";
 
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -69,18 +69,6 @@
   services.ipp-usb.enable = true;
 
   hardware.graphics.enable = true;
-
-  hardware.ckb-next = {
-    enable = true;
-
-    package = pkgs.ckb-next.overrideAttrs (old: {
-      cmakeFlags =
-        (old.cmakeFlags or [])
-        ++ [
-          "-DUSE_DBUS_MENU=0"
-        ];
-    });
-  };
 
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
