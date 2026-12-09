@@ -9,6 +9,8 @@
 
   networking.hostName = "ankylosaurus";
 
+  boot.kernelModules = ["kvm-amd"];
+
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "de_DE.UTF-8";
     LC_IDENTIFICATION = "de_DE.UTF-8";
