@@ -106,6 +106,8 @@ in {
         "$mod SHIFT, W, exec, wallpaper-control previous"
         "$mod CTRL, W, exec, wallpaper-control random"
 
+        "$mod, F9, exec, makoctl mode -t do-not-disturb"
+
         "$mod, h, movefocus, l"
         "$mod, l, movefocus, r"
         "$mod, k, movefocus, u"
