@@ -80,7 +80,7 @@
     nixosConfigurations = {
       ankylosaurus = mkHost "ankylosaurus";
       spinosaurus = mkHost "spinosaurus";
-      uniraptor = mkHost "uniraptor";
+      serversaurus = mkHost "serversaurus";
     };
   };
 }

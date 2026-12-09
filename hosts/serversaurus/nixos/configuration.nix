@@ -6,5 +6,5 @@
     ../../../modules/system/media-server.nix
   ];
 
-  networking.hostName = "uniraptor";
+  networking.hostName = "serversaurus";
 }
