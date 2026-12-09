@@ -21,8 +21,11 @@ in {
       background = p.bg;
       cursor = p.accent;
       cursor_text_color = p.bg;
-      selection_foreground = p.bg;
-      selection_background = p.accentDark;
+      selection_foreground = "none";
+      selection_background = p.surfaceBright;
+      cursor_shape = "beam";
+      cursor_blink_interval = 0;
+      cursor_trail = 3;
       url_color = p.accentLight;
       active_border_color = p.accent;
       inactive_border_color = p.overlay;
