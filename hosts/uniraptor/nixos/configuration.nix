@@ -1,18 +1,10 @@
-{pkgs, ...}: {
+{...}: {
   imports = [
     ./hardware-configuration.nix
-    ../../../modules/system/common.nix
-    ../../../modules/system/desktop.nix
-    ../../../modules/system/android.nix
+    ../../../modules/system/base.nix
+    ../../../modules/system/server.nix
+    ../../../modules/system/media-server.nix
   ];
 
   networking.hostName = "uniraptor";
-
-  environment.systemPackages = with pkgs; [
-    kitty
-    rofi
-    hyprpaper
-    mako
-    neovim
-  ];
 }
