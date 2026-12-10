@@ -104,6 +104,7 @@
     anki
     texliveFull
     texstudio
+    freeplane
 
     # Compatibility
     steam-run
