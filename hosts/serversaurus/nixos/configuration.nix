@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
     ../../../modules/system/base.nix
@@ -8,9 +8,33 @@
 
   networking.hostName = "serversaurus";
 
-  fileSystems."/mnt/media" = {
-    device = "/dev/disk/by-label/media";
+  fileSystems."/mnt/disks/media1" = {
+    device = "/dev/disk/by-label/media1";
     fsType = "ext4";
     options = ["nofail"];
   };
+
+  fileSystems."/mnt/disks/media2" = {
+    device = "/dev/disk/by-label/media2";
+    fsType = "ext4";
+    options = ["nofail"];
+  };
+
+  fileSystems."/mnt/media" = {
+    device = "/mnt/disks/media1:/mnt/disks/media2";
+    fsType = "fuse.mergerfs";
+    depends = ["/mnt/disks/media1" "/mnt/disks/media2"];
+    options = [
+      "nofail"
+      "allow_other"
+      "category.create=mfs"
+      "moveonenospc=true"
+      "minfreespace=20G"
+      "cache.files=partial"
+      "dropcacheonclose=true"
+      "fsname=mergerfs"
+    ];
+  };
+
+  system.fsPackages = [pkgs.mergerfs];
 }

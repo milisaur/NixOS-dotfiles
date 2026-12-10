@@ -32,12 +32,6 @@
     {device = "/dev/disk/by-uuid/f08d2e74-5274-4963-82c3-a93fcacc3e8f";}
   ];
 
-  fileSystems."/mnt/storage" = {
-    device = "/dev/disk/by-uuid/6295a9ea-2e40-42c6-9da7-826c8b381807";
-    fsType = "ext4";
-    options = ["nofail"];
-  };
-
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
