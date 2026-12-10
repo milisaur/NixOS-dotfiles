@@ -9,9 +9,6 @@
 
   programs.thunderbird.enable = true;
 
-  programs.zsh.enable = true;
-  users.users.mili.shell = pkgs.zsh;
-
   environment.systemPackages = with pkgs; [
     git
     wget

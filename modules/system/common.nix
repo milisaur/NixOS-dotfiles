@@ -4,19 +4,11 @@
   inputs,
   ...
 }: {
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  imports = [./base.nix];
 
-  networking.networkmanager = {
-    enable = true;
-    plugins = with pkgs; [
-      networkmanager-openconnect
-    ];
-  };
-
-  time.timeZone = "Europe/Berlin";
-
-  i18n.defaultLocale = "en_US.UTF-8";
+  networking.networkmanager.plugins = with pkgs; [
+    networkmanager-openconnect
+  ];
 
   programs.nix-ld.enable = true;
 
@@ -38,11 +30,6 @@
     layout = "de";
     variant = "";
   };
-
-  console.keyMap = "de";
-
-  nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = ["nix-command" "flakes"];
 
   nix.settings.extra-substituters = [
     "https://readest.cachix.org"
@@ -81,9 +68,7 @@
   };
 
   users.users.mili = {
-    isNormalUser = true;
-    description = "mili";
-    extraGroups = ["networkmanager" "wheel" "video" "libvirtd" "kvm"];
+    extraGroups = ["video" "libvirtd" "kvm"];
     packages = with pkgs; [kdePackages.kate];
   };
 
@@ -154,6 +139,4 @@
     libation
     inputs.readest.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
-
-  system.stateVersion = "25.11";
 }

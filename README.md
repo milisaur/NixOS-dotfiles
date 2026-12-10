@@ -10,13 +10,13 @@ In daily use and changing all the time. It is built for my hardware, so it will 
 
 ## Machines
 
-All hosts are named after dinosaurs. `uniraptor` is the one that goes to university.
+All hosts are named after dinosaurs. `serversaurus` is the one that never sleeps.
 
 | Host           | Purpose                                                       |
 | -------------- | ------------------------------------------------------------- |
 | `ankylosaurus` | Gaming desktop. Four monitors, because three were not enough. |
 | `spinosaurus`  | University and development laptop                             |
-| `uniraptor`    | University and development desktop                            |
+| `serversaurus` | Home server for movies, shows and music. No monitor at all.   |
 
 ## Features
 
@@ -28,6 +28,7 @@ All hosts are named after dinosaurs. `uniraptor` is the one that goes to univers
 - One colour palette for every themed program. Currently orange. Very orange.
 - Laptop power management, different on AC and on battery.
 - Local LLM setup on the laptop with Ollama and Open WebUI.
+- Headless home server with Jellyfin and hardware transcoding, reachable through Tailscale.
 - Own packages for MARS, HADES, ASM-Simulator and Lumo.
 
 ## Installation
@@ -84,6 +85,12 @@ Format:
 nix fmt
 ```
 
+The server has no desktop, it gets rebuilt from another machine over SSH:
+
+```bash
+nixos-rebuild switch --flake .#serversaurus --target-host mili@serversaurus --sudo --ask-sudo-password
+```
+
 ## Project Structure
 
 ```text
@@ -91,8 +98,8 @@ NixOS-dotfiles/
 ├── assets/
 ├── hosts/
 │   ├── ankylosaurus/
-│   ├── spinosaurus/
-│   └── uniraptor/
+│   ├── serversaurus/
+│   └── spinosaurus/
 ├── modules/
 │   ├── home/
 │   └── system/
