@@ -6,15 +6,17 @@
     ../../../modules/system/workstation.nix
     ../../../modules/system/android.nix
     ../../../modules/system/monospace.nix
-    ../../../modules/system/llm/lumo.nix
-    ../../../modules/system/llm/ollama.nix
+    ../../../modules/system/llm
   ];
 
   networking.hostName = "ankylosaurus";
 
-  services.ollama = {
-    package = pkgs.ollama-vulkan;
-    environmentVariables.OLLAMA_VULKAN = "1";
+  milisaur.llm = {
+    enable = true;
+    backend = "vulkan";
+    models = ["llama3.2:3b"];
+    syncModels = true;
+    lumo.enable = true;
   };
 
   boot.kernelModules = ["kvm-amd"];

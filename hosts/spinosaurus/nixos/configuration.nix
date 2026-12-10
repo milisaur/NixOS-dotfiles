@@ -13,4 +13,11 @@
   ];
 
   networking.hostName = "spinosaurus";
+
+  milisaur.llm = {
+    enable = true;
+    backend = "cuda";
+    webui.enable = true;
+    lumo.enable = true;
+  };
 }
