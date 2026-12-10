@@ -22,9 +22,11 @@
   users.users.mili.extraGroups = ["media"];
 
   systemd.tmpfiles.rules = [
-    "d /mnt/storage/media 2775 mili media -"
-    "d /mnt/storage/media/movies 2775 mili media -"
-    "d /mnt/storage/media/shows 2775 mili media -"
-    "d /mnt/storage/media/music 2775 mili media -"
+    "d /mnt/media 2775 mili media -"
+    "d /mnt/media/movies 2775 mili media -"
+    "d /mnt/media/shows 2775 mili media -"
+    "d /mnt/media/music 2775 mili media -"
   ];
+
+  systemd.services.jellyfin.unitConfig.RequiresMountsFor = ["/mnt/media"];
 }

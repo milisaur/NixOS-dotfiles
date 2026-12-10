@@ -7,4 +7,10 @@
   ];
 
   networking.hostName = "serversaurus";
+
+  fileSystems."/mnt/media" = {
+    device = "/dev/disk/by-label/media";
+    fsType = "ext4";
+    options = ["nofail"];
+  };
 }
