@@ -35,6 +35,7 @@
     ../../../modules/home/cli-colors.nix
     ../../../modules/home/monospace.nix
     ../../../modules/home/keyboard-layers.nix
+    ../../../modules/home/jellyfin.nix
   ];
 
   home.username = "mili";
