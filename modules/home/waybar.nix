@@ -36,6 +36,7 @@ in {
           "custom/nixos-generation"
           "network"
           "pulseaudio"
+          "custom/dnd"
           "cpu"
           "memory"
           "battery"
@@ -92,6 +93,14 @@ in {
 
           on-click-release = "${dashboardScript}/bin/waybar-dashboard";
           exec-on-event = false;
+        };
+
+        "custom/dnd" = {
+          exec = "${pkgs.mako}/bin/makoctl mode | grep -q do-not-disturb && echo '󰂛  DND' || echo '󰂚'";
+          interval = "once";
+          signal = 8;
+          on-click = "${pkgs.mako}/bin/makoctl mode -t do-not-disturb && pkill -RTMIN+8 waybar";
+          tooltip = false;
         };
 
         tray = {

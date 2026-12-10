@@ -21,6 +21,10 @@ in {
 
       icons = 1;
       max-icon-size = 32;
+
+      "mode=do-not-disturb" = {
+        invisible = 1;
+      };
     };
   };
 }

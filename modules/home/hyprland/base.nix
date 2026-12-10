@@ -98,6 +98,8 @@ in {
         "$mod, F, fullscreen"
         "$mod SHIFT, V, togglefloating"
 
+        "$mod, F9, exec, makoctl mode -t do-not-disturb && pkill -RTMIN+8 waybar"
+
         ",Print, exec, grim -g \"$(slurp)\" - | wl-copy"
         "SHIFT, Print, exec, sh -c 'mkdir -p ~/Pictures/Screenshots && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png'"
         ",Insert, exec, sh -c 'mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png'"
