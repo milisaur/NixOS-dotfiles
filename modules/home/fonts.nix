@@ -9,5 +9,6 @@ in {
     atkinson-hyperlegible-next
     noto-fonts
     noto-fonts-color-emoji
+    jetbrains-mono
   ];
 }
