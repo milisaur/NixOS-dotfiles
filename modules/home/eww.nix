@@ -6,6 +6,23 @@
 }: let
   p = import ./palette.nix;
 
+  placement =
+    {
+      ankylosaurus = {
+        screen = "S24F350";
+        anchor = "top right";
+        offset = "${toString (p.gap.outer * 2)}px";
+      };
+    }
+    .${
+      hostName
+    }
+    or {
+      screen = "0";
+      anchor = "center";
+      offset = "0px";
+    };
+
   sysinfoScript = pkgs.writeShellApplication {
     name = "eww-sysinfo";
     runtimeInputs = [pkgs.coreutils];
@@ -68,7 +85,7 @@ in {
     }
 
     .metric-name {
-      min-width: 64px;
+      min-width: 96px;
       color: ${p.accent};
     }
 
@@ -89,17 +106,40 @@ in {
       background-color: ${p.accent};
     }
 
+    .metric.warn .metric-bar progress {
+      background-color: ${p.warning};
+    }
+
+    .metric.crit .metric-bar progress {
+      background-color: ${p.critical};
+    }
+
     .metric-extra {
       margin-left: 16px;
       color: ${p.subtext};
     }
 
-        .metric-rate {
+    .metric-extra.warn {
+      color: ${p.warning};
+    }
+
+    .metric-extra.crit {
+      color: ${p.critical};
+      font-weight: 700;
+    }
+
+    .metric-rate {
       min-width: 120px;
     }
   '';
 
   wayland.windowManager.hyprland.settings.exec-once = [
-    "eww open desktop --arg host=${lib.toUpper hostName}"
+    (lib.concatStringsSep " " [
+      "eww open desktop"
+      "--arg ${lib.escapeShellArg "host=${lib.toUpper hostName}"}"
+      "--arg ${lib.escapeShellArg "screen=${placement.screen}"}"
+      "--arg ${lib.escapeShellArg "anchor=${placement.anchor}"}"
+      "--arg ${lib.escapeShellArg "offset=${placement.offset}"}"
+    ])
   ];
 }

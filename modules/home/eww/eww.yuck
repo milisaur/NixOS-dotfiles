@@ -7,15 +7,17 @@
   "eww-power")
 
 (defpoll stats :interval "5s"
-               :initial '{"cpu":0,"temp":0,"mem_used":0,"mem_total":1,"mem_perc":0,"disk_used":0,"disk_total":1,"disk_perc":0,"down":0,"up":0,"battery":0}'
-  "eww-stats wlp0s20f3")
+               :initial '{"cpu":0,"temp":0,"gpu":0,"gpu_temp":0,"vram_used":0,"vram_total":0,"vram_perc":0,"mem_used":0,"mem_total":1,"mem_perc":0,"disks":[],"down":0,"up":0,"battery":0,"iface":""}'
+  "eww-stats")
 
-(defwindow desktop [host]
-  :monitor 0
+(defwindow desktop [host screen anchor offset]
+  :monitor screen
   :stacking "bottom"
   :exclusive false
   :focusable false
-  :geometry (geometry :anchor "center")
+  :geometry (geometry :anchor anchor
+                      :x offset
+                      :y offset)
   (note :host host))
 
 (defwidget note [host]
@@ -39,31 +41,58 @@
     (metric :name "cpu"
             :value {stats.cpu}
             :text "${stats.cpu} %"
-            :extra "${stats.temp} °C")
+            :extra "${stats.temp} °C"
+            :state {stats.cpu >= 90 ? "crit" : stats.cpu >= 70 ? "warn" : ""}
+            :heat {stats.temp >= 85 ? "crit" : stats.temp >= 75 ? "warn" : ""})
     (metric :name "ram"
             :value {stats.mem_perc}
             :text "${round(stats.mem_used / 1073741824, 1)} / ${round(stats.mem_total / 1073741824, 0)} GiB"
-            :extra "${stats.mem_perc} %")
-    (metric :name "disk"
-            :value {stats.disk_perc}
-            :text "${round(stats.disk_used / 1073741824, 0)} / ${round(stats.disk_total / 1073741824, 0)} GiB"
-            :extra "${stats.disk_perc} %")
-    (netrow :iface "wlp0s20f3"
+            :extra "${stats.mem_perc} %"
+            :state {stats.mem_perc >= 90 ? "crit" : stats.mem_perc >= 75 ? "warn" : ""}
+            :heat {stats.mem_perc >= 90 ? "crit" : stats.mem_perc >= 75 ? "warn" : ""})
+    (box :visible {stats.vram_total > 0}
+         :orientation "v"
+         :space-evenly false
+      (metric :name "gpu"
+              :value {stats.gpu}
+              :text "${stats.gpu} %"
+              :extra "${stats.gpu_temp} °C"
+              :state {stats.gpu >= 90 ? "crit" : stats.gpu >= 70 ? "warn" : ""}
+              :heat {stats.gpu_temp >= 85 ? "crit" : stats.gpu_temp >= 75 ? "warn" : ""})
+      (metric :name "vram"
+              :value {stats.vram_perc}
+              :text "${round(stats.vram_used / 1073741824, 1)} / ${round(stats.vram_total / 1073741824, 0)} GiB"
+              :extra "${stats.vram_perc} %"
+              :state {stats.vram_perc >= 90 ? "crit" : stats.vram_perc >= 75 ? "warn" : ""}
+              :heat {stats.vram_perc >= 90 ? "crit" : stats.vram_perc >= 75 ? "warn" : ""}))
+    (box :class "note-rule")
+    (for disk in {stats.disks}
+      (metric :name {disk.name}
+              :value {disk.perc}
+              :text "${round(disk.used / 1073741824, 0)} / ${round(disk.total / 1073741824, 0)} GiB"
+              :extra "${disk.perc} %"
+              :state {disk.perc >= 90 ? "crit" : disk.perc >= 80 ? "warn" : ""}
+              :heat {disk.perc >= 90 ? "crit" : disk.perc >= 80 ? "warn" : ""}))
+    (box :class "note-rule")
+    (netrow :iface {stats.iface}
             :down {stats.down}
             :up {stats.up})
-    (metric :name "power"
-            :value {stats.battery}
-            :text {power.watts == "0.0"
-                     ? "${stats.battery} %"
-                     : "${stats.battery} % · ${power.watts} W"}
-            :extra {power.remaining == ""
-                      ? power.status
-                      : power.status == "charging"
-                        ? "${power.remaining} to full"
-                        : "${power.remaining} left"})))
+    (box :visible {stats.battery > 0}
+      (metric :name "power"
+              :value {stats.battery}
+              :text {power.watts == "0.0"
+                       ? "${stats.battery} %"
+                       : "${stats.battery} % · ${power.watts} W"}
+              :extra {power.remaining == ""
+                        ? power.status
+                        : power.status == "charging"
+                          ? "${power.remaining} to full"
+                          : "${power.remaining} left"}
+              :state {stats.battery <= 10 ? "crit" : stats.battery <= 20 ? "warn" : ""}
+              :heat ""))))
 
-(defwidget metric [name value text extra]
-  (box :class "metric"
+(defwidget metric [name value text extra state heat]
+  (box :class "metric ${state}"
        :orientation "h"
        :space-evenly false
     (label :class "metric-name"
@@ -76,7 +105,7 @@
            :xalign 0
            :hexpand true
            :text text)
-    (label :class "metric-extra"
+    (label :class "metric-extra ${heat}"
            :xalign 1
            :text extra)))
 

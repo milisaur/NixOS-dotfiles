@@ -5,9 +5,17 @@
     ../../../modules/system/desktop.nix
     ../../../modules/system/workstation.nix
     ../../../modules/system/android.nix
+    ../../../modules/system/monospace.nix
+    ../../../modules/system/llm/lumo.nix
+    ../../../modules/system/llm/ollama.nix
   ];
 
   networking.hostName = "ankylosaurus";
+
+  services.ollama = {
+    package = pkgs.ollama-vulkan;
+    environmentVariables.OLLAMA_VULKAN = "1";
+  };
 
   boot.kernelModules = ["kvm-amd"];
 
@@ -15,8 +23,8 @@
     LC_ADDRESS = "de_DE.UTF-8";
     LC_IDENTIFICATION = "de_DE.UTF-8";
     LC_MEASUREMENT = "de_DE.UTF-8";
-    LC_MONETARY = "de_DE.UTF-8";
     LC_NAME = "de_DE.UTF-8";
+    LC_MONETARY = "de_DE.UTF-8";
     LC_NUMERIC = "de_DE.UTF-8";
     LC_PAPER = "de_DE.UTF-8";
     LC_TELEPHONE = "de_DE.UTF-8";

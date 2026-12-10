@@ -3,6 +3,11 @@ set -euo pipefail
 
 bat=/sys/class/power_supply/BAT0
 
+if [[ ! -d $bat ]]; then
+  printf '{"status":"","watts":"0.0","remaining":""}\n'
+  exit 0
+fi
+
 status=$(cat "$bat/status")
 current=$(cat "$bat/current_now")
 voltage=$(cat "$bat/voltage_now")
