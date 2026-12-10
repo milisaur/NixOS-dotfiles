@@ -4,6 +4,5 @@
     mangohud
     goverlay
     mumble
-    dosbox
   ];
 }
