@@ -32,5 +32,6 @@
   environment.systemPackages = with pkgs; [
     git
     htop
+    kitty.terminfo
   ];
 }
