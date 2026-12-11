@@ -15,7 +15,7 @@ in {
     enable = true;
     theme = "${pkgs.writeText "milisaur.rasi" (colors + builtins.readFile ./rofi/theme.rasi)}";
 
-    extraConfig = {
+    settings = {
       modi = "drun,run,window";
       show-icons = true;
       icon-theme = "Papirus";

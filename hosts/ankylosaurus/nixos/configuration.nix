@@ -38,6 +38,8 @@
     openFirewall = true;
   };
 
+  users.users.mili.extraGroups = ["cdrom"];
+
   hardware.ckb-next = {
     enable = true;
 
