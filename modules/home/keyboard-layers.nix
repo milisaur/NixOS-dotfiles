@@ -31,7 +31,7 @@
 
   kbd-layers-toggle = pkgs.writeShellScriptBin "kbd-layers-toggle" ''
     if hyprctl clients | grep -q "class: dev.milisaur.KbdLayers"; then
-      hyprctl dispatch closewindow "class:^(dev.milisaur.KbdLayers)$"
+      hyprctl dispatch 'hl.dsp.window.close({ window = "class:^(dev.milisaur.KbdLayers)$" })'
     else
       ${kbd-layers}/bin/kbd-layers "$@"
     fi
@@ -39,14 +39,20 @@
 in {
   home.packages = [kbd-layers kbd-layers-toggle];
 
-  wayland.windowManager.hyprland.settings = {
-    windowrule = [
-      "match:class ^(dev.milisaur.KbdLayers)$, float true, center true, border_size 0, rounding 18"
+  wayland.windowManager.hyprland = {
+    settings.window_rule = [
+      {
+        match.class = "^(dev.milisaur.KbdLayers)$";
+        float = true;
+        center = true;
+        border_size = 0;
+        rounding = 18;
+      }
     ];
 
-    bind = [
-      "$mod, B, exec, kbd-layers-toggle"
-      "$mod SHIFT, B, exec, kbd-layers-toggle 4"
-    ];
+    extraConfig = ''
+      hl.bind("SUPER + B", hl.dsp.exec_cmd("kbd-layers-toggle"))
+      hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("kbd-layers-toggle 4"))
+    '';
   };
 }

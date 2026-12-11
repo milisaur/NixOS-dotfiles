@@ -15,5 +15,5 @@ in {
 
   programs.zathura.options.font = "${p.font} 10";
 
-  wayland.windowManager.hyprland.settings.group.groupbar.font_family = p.font;
+  wayland.windowManager.hyprland.settings.config.group.groupbar.font_family = p.font;
 }

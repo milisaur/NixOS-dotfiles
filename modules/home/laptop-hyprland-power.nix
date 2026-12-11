@@ -22,14 +22,13 @@
     echo "$STATE" > "$STATE_FILE"
 
     if [ "$STATE" = "battery" ]; then
-      ${hyprctl} keyword monitor "eDP-1,1920x1080@60,auto,1"
-      ${hyprctl} keyword animations:enabled 0
+      ${hyprctl} eval 'hl.monitor({ output = "eDP-1", mode = "1920x1080@60", position = "auto", scale = "1" })'
+      ${hyprctl} eval 'hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false } } })'
       ${hyprctl} keyword decoration:blur:enabled false
       ${notify} -a power -t 4000 "🔋 Battery mode" "60 Hz · animations off · blur off"
     else
-      ${hyprctl} keyword monitor "eDP-1,1920x1080@144,auto,1"
-      ${hyprctl} keyword animations:enabled 1
-      ${hyprctl} keyword decoration:blur:enabled true
+           ${hyprctl} eval 'hl.monitor({ output = "eDP-1", mode = "1920x1080@144", position = "auto", scale = "1" })'
+      ${hyprctl} eval 'hl.config({ animations = { enabled = true }, decoration = { blur = { enabled = true } } })'      ${hyprctl} keyword decoration:blur:enabled true
       ${notify} -a power -t 4000 "🔌 AC mode" "144 Hz · animations on · blur on"
     fi
   '';
@@ -40,9 +39,9 @@ in {
     batteryHypr
   ];
 
-  wayland.windowManager.hyprland.settings.exec = [
-    "${batteryHypr}/bin/battery-hypr --force"
-  ];
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.exec_cmd("${batteryHypr}/bin/battery-hypr --force")
+  '';
 
   systemd.user.services.battery-hypr = {
     Unit.Description = "Apply Hyprland battery/AC settings";

@@ -17,7 +17,11 @@
       if [[ -f "$XDG_RUNTIME_DIR/unimodus" ]]; then
         n=$((n + 10))
       fi
-      hyprctl dispatch "$action" "$n"
+      if [[ "$action" == "movetoworkspace" ]]; then
+        hyprctl dispatch "hl.dsp.window.move({ workspace = $n })"
+      else
+        hyprctl dispatch "hl.dsp.focus({ workspace = $n })"
+      fi
     '';
   };
 
@@ -84,25 +88,22 @@
         pkill waybar || true
         setsid -f waybar >/dev/null 2>&1
         eww-desktop || true
-        hyprctl dispatch workspace 3
-        hyprctl dispatch workspace 2
-        hyprctl dispatch workspace 1
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'
         notify-send "Uni-Modus" "aus"
       else
         touch "$state"
-        hyprctl keyword general:col.active_border "rgb(${hex p.blue}) rgb(${hex p.cyan}) 45deg"
-        hyprctl keyword general:col.inactive_border "rgb(${hex p.mutedDark})"
-        hyprctl keyword general:gaps_out 20
-        hyprctl keyword decoration:rounding 0
+        hyprctl eval 'hl.config({ general = { col = { active_border = { colors = { "rgb(${hex p.blue})", "rgb(${hex p.cyan})" }, angle = 45 }, inactive_border = "rgb(${hex p.mutedDark})" }, gaps_out = 20 }, decoration = { rounding = 0 } })'
         if [[ -f "$wallpaper" ]]; then
           hyprctl hyprpaper wallpaper ", $wallpaper, cover"
         fi
         pkill waybar || true
         setsid -f waybar -c "$HOME/.config/waybar/uni.json" -s "$HOME/.config/waybar/uni.css" >/dev/null 2>&1
         eww-desktop eww-uni || true
-        hyprctl dispatch workspace 13
-        hyprctl dispatch workspace 12
-        hyprctl dispatch workspace 11
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 13 })'
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 12 })'
+        hyprctl dispatch 'hl.dsp.focus({ workspace = 11 })'
         notify-send "Uni-Modus" "an"
       fi
     '';
@@ -110,13 +111,16 @@
 in {
   home.packages = [ws uniraum uniraumStatus unimodus];
 
-  wayland.windowManager.hyprland.settings.bind =
-    [
-      "$mod, U, exec, unimodus"
-      "$mod SHIFT, U, exec, uniraum"
-    ]
-    ++ lib.imap1 (i: k: "$mod, ${k}, exec, ws workspace ${toString i}") keys
-    ++ lib.imap1 (i: k: "$mod SHIFT, ${k}, exec, ws movetoworkspace ${toString i}") keys;
+  wayland.windowManager.hyprland.extraConfig =
+    ''
+      hl.bind("SUPER + U", hl.dsp.exec_cmd("unimodus"))
+      hl.bind("SUPER + SHIFT + U", hl.dsp.exec_cmd("uniraum"))
+    ''
+    + lib.concatStrings (lib.imap1 (i: k: ''
+        hl.bind("SUPER + ${k}", hl.dsp.exec_cmd("ws workspace ${toString i}"))
+        hl.bind("SUPER + SHIFT + ${k}", hl.dsp.exec_cmd("ws movetoworkspace ${toString i}"))
+      '')
+      keys);
 
   programs.waybar.settings.mainBar."hyprland/workspaces".ignore-workspaces = ["^(1[1-9]|20)$"];
 

@@ -221,7 +221,7 @@ in {
   '';
 
   wayland.windowManager.hyprland.settings.env = [
-    "GTK_THEME,adw-gtk3-dark"
+    {_args = ["GTK_THEME" "adw-gtk3-dark"];}
   ];
 
   xdg.dataFile."org.kde.syntax-highlighting/themes/milisaur.theme".text = kateTheme;

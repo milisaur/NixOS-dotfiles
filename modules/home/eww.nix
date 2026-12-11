@@ -157,5 +157,9 @@ in {
     [p.blue]
     config.xdg.configFile."eww/eww.scss".text;
 
-  wayland.windowManager.hyprland.settings.exec-once = ["eww-desktop"];
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("eww-desktop")
+    end)
+  '';
 }
