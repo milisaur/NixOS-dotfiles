@@ -3,12 +3,7 @@
   pkgs-unstable,
   inputs,
   ...
-}: let
-  startHyprland = pkgs.writeShellScript "start-hyprland-clean" ''
-    rm -f "$HOME/.config/hypr/hyprland.lua"
-    exec start-hyprland
-  '';
-in {
+}: {
   imports = [./base.nix];
 
   networking.networkmanager.plugins = with pkgs; [
@@ -23,7 +18,7 @@ in {
     settings = {
       default_session = {
         user = "greeter";
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd ${startHyprland}";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd start-hyprland";
       };
     };
   };
