@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   hostName,
@@ -40,8 +41,23 @@
     runtimeInputs = [pkgs.coreutils];
     text = builtins.readFile ./eww/stats.sh;
   };
+
+  ewwDesktop = pkgs.writeShellApplication {
+    name = "eww-desktop";
+    runtimeInputs = [pkgs.eww];
+    text = ''
+      dir="$HOME/.config/''${1:-eww}"
+      eww -c "$HOME/.config/eww" kill >/dev/null 2>&1 || true
+      eww -c "$HOME/.config/eww-uni" kill >/dev/null 2>&1 || true
+      eww -c "$dir" open desktop \
+        --arg ${lib.escapeShellArg "host=${lib.toUpper hostName}"} \
+        --arg ${lib.escapeShellArg "screen=${placement.screen}"} \
+        --arg ${lib.escapeShellArg "anchor=${placement.anchor}"} \
+        --arg ${lib.escapeShellArg "offset=${placement.offset}"}
+    '';
+  };
 in {
-  home.packages = [pkgs.eww sysinfoScript powerScript statsScript];
+  home.packages = [pkgs.eww sysinfoScript powerScript statsScript ewwDesktop];
 
   xdg.configFile."eww/eww.yuck".source = ./eww/eww.yuck;
 
@@ -133,13 +149,13 @@ in {
     }
   '';
 
-  wayland.windowManager.hyprland.settings.exec-once = [
-    (lib.concatStringsSep " " [
-      "eww open desktop"
-      "--arg ${lib.escapeShellArg "host=${lib.toUpper hostName}"}"
-      "--arg ${lib.escapeShellArg "screen=${placement.screen}"}"
-      "--arg ${lib.escapeShellArg "anchor=${placement.anchor}"}"
-      "--arg ${lib.escapeShellArg "offset=${placement.offset}"}"
-    ])
-  ];
+  xdg.configFile."eww-uni/eww.yuck".source = ./eww/eww.yuck;
+
+  xdg.configFile."eww-uni/eww.scss".text =
+    builtins.replaceStrings
+    [p.accent]
+    [p.blue]
+    config.xdg.configFile."eww/eww.scss".text;
+
+  wayland.windowManager.hyprland.settings.exec-once = ["eww-desktop"];
 }

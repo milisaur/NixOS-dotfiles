@@ -83,6 +83,7 @@
         wallpaper-control restore || true
         pkill waybar || true
         setsid -f waybar >/dev/null 2>&1
+        eww-desktop || true
         hyprctl dispatch workspace 3
         hyprctl dispatch workspace 2
         hyprctl dispatch workspace 1
@@ -98,6 +99,7 @@
         fi
         pkill waybar || true
         setsid -f waybar -c "$HOME/.config/waybar/uni.json" -s "$HOME/.config/waybar/uni.css" >/dev/null 2>&1
+        eww-desktop eww-uni || true
         hyprctl dispatch workspace 13
         hyprctl dispatch workspace 12
         hyprctl dispatch workspace 11
