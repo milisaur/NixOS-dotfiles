@@ -36,6 +36,7 @@
     ../../../modules/home/monospace.nix
     ../../../modules/home/keyboard-layers.nix
     ../../../modules/home/jellyfin.nix
+    ../../../modules/home/cd-ripping.nix
   ];
 
   home.username = "mili";
