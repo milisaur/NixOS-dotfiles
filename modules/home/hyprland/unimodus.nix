@@ -77,6 +77,14 @@
     name = "unimodus";
     runtimeInputs = with pkgs; [hyprland libnotify coreutils procps util-linux];
     text = ''
+      tastatur() {
+        for cmd in /dev/input/ckb[1-9]*/cmd; do
+          if [[ -w "$cmd" ]]; then
+            echo "rgb $1" > "$cmd"
+          fi
+        done
+      }
+
       state="$XDG_RUNTIME_DIR/unimodus"
       wallpaper="$HOME/.local/share/wallpapers/uni/uni.png"
 
@@ -88,6 +96,7 @@
         pkill waybar || true
         setsid -f waybar >/dev/null 2>&1
         eww-desktop || true
+        tastatur ff4000 || true
         hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'
@@ -101,6 +110,7 @@
         pkill waybar || true
         setsid -f waybar -c "$HOME/.config/waybar/uni.json" -s "$HOME/.config/waybar/uni.css" >/dev/null 2>&1
         eww-desktop eww-uni || true
+        tastatur 7daea3 || true
         hyprctl dispatch 'hl.dsp.focus({ workspace = 13 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 12 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 11 })'
