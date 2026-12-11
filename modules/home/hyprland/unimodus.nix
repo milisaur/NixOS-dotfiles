@@ -74,7 +74,7 @@
     runtimeInputs = with pkgs; [hyprland libnotify coreutils procps util-linux];
     text = ''
       state="$XDG_RUNTIME_DIR/unimodus"
-      wallpaper="$HOME/.local/share/wallpapers/uni/uni.jpg"
+      wallpaper="$HOME/.local/share/wallpapers/uni/uni.png"
 
       if [[ -f "$state" ]]; then
         rm -f "$state" "$XDG_RUNTIME_DIR/uniraum-ende"
@@ -97,7 +97,7 @@
           hyprctl hyprpaper wallpaper ", $wallpaper, cover"
         fi
         pkill waybar || true
-        setsid -f waybar -c "$HOME/.config/waybar/uni.json" >/dev/null 2>&1
+        setsid -f waybar -c "$HOME/.config/waybar/uni.json" -s "$HOME/.config/waybar/uni.css" >/dev/null 2>&1
         hyprctl dispatch workspace 13
         hyprctl dispatch workspace 12
         hyprctl dispatch workspace 11
@@ -129,4 +129,10 @@ in {
       };
     })
   ];
+
+  xdg.configFile."waybar/uni.css".text =
+    builtins.replaceStrings
+    [p.accent p.accentLight]
+    [p.blue p.blueBright]
+    config.programs.waybar.style;
 }
