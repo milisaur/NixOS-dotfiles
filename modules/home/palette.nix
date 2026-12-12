@@ -26,6 +26,7 @@
   cyanBright = "#a6cba0";
   font = "AtkynsonMono Nerd Font";
   fontPackage = "atkynson-mono";
+  fontUi = "Atkinson Hyperlegible Next";
 
   radius = {
     sm = 8;
@@ -43,6 +44,7 @@
   };
   fontSize = {
     ui = 13;
+    text = 10;
     terminal = 10;
     title = 18;
   };

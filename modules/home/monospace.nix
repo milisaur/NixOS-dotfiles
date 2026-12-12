@@ -2,18 +2,18 @@
   p = import ./palette.nix;
 in {
   gtk.font = {
-    name = p.font;
-    size = 10;
-    package = pkgs.nerd-fonts.${p.fontPackage};
+    name = p.fontUi;
+    size = p.fontSize.text;
+    package = pkgs.atkinson-hyperlegible-next;
   };
 
   dconf.settings."org/gnome/desktop/interface" = {
-    font-name = "${p.font} 10";
-    document-font-name = "${p.font} 10";
-    monospace-font-name = "${p.font} 10";
+    font-name = "${p.fontUi} ${toString p.fontSize.text}";
+    document-font-name = "${p.fontUi} ${toString p.fontSize.text}";
+    monospace-font-name = "${p.font} ${toString p.fontSize.text}";
   };
 
-  programs.zathura.options.font = "${p.font} 10";
+  programs.zathura.options.font = "${p.fontUi} ${toString p.fontSize.text}";
 
   wayland.windowManager.hyprland.settings.config.group.groupbar.font_family = p.font;
 }

@@ -98,8 +98,8 @@
       standard_dialogs = "xdgdesktopportal";
     };
     Fonts = {
-      general = ''"${p.font},11"'';
-      fixed = ''"${p.font},11"'';
+      general = ''"${p.fontUi},${toString p.fontSize.text}"'';
+      fixed = ''"${p.font},${toString p.fontSize.text}"'';
     };
   };
 

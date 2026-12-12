@@ -6,7 +6,7 @@ in {
 
     settings = {
       font_family = p.font;
-      font_size = 10;
+      font_size = p.fontSize.terminal;
       modify_font = "cell_height 140%";
       enable_audio_bell = false;
       confirm_os_window_close = 0;

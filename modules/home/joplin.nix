@@ -3,7 +3,7 @@
   mix = a: b: pct: "color-mix(in srgb, ${a} ${toString pct}%, ${b})";
 
   fontsFrom = [''"Noto Sans"'' ''"Roboto Mono"'' ''"JetBrains Mono"''];
-  fontsTo = [''"${p.font}"'' ''"${p.font}"'' ''"${p.font}"''];
+  fontsTo = [''"${p.fontUi}"'' ''"${p.font}"'' ''"${p.font}"''];
   read = file: builtins.replaceStrings fontsFrom fontsTo (builtins.readFile file);
 
   vars = ''
@@ -44,7 +44,7 @@
       --lighter-grey: ${p.subtext};
       --light-grey: ${mix p.subtext p.bg 60};
 
-      --font-face: "${p.font}", monospace;
+      --font-face: "${p.fontUi}", sans-serif;
       --font-mono: "${p.font}", monospace;
     }
   '';
