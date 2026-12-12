@@ -7,6 +7,7 @@
     ../../../modules/system/android.nix
     ../../../modules/system/monospace.nix
     ../../../modules/system/llm
+    ../../../modules/system/music.nix
   ];
 
   networking.hostName = "ankylosaurus";
