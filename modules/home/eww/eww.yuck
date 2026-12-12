@@ -10,6 +10,29 @@
                :initial '{"cpu":0,"temp":0,"gpu":0,"gpu_temp":0,"vram_used":0,"vram_total":0,"vram_perc":0,"mem_used":0,"mem_total":1,"mem_perc":0,"disks":[],"down":0,"up":0,"battery":0,"iface":""}'
   "eww-stats")
 
+(defpoll countdown :interval "1s"
+                   :initial '{"time":"00:00","perc":100}'
+  "uniraum-countdown")
+
+(defwindow ankommen [screen]
+  :monitor screen
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  :geometry (geometry :anchor "center")
+  (arrival))
+
+(defwidget arrival []
+  (box :class "arrival"
+       :orientation "v"
+       :space-evenly false
+    (label :class "arrival-title"
+           :text "SETTLE IN")
+    (label :class "arrival-time"
+           :text {countdown.time})
+    (progress :class "arrival-bar"
+              :value {countdown.perc})))
+
 (defwindow desktop [host screen anchor offset]
   :monitor screen
   :stacking "bottom"

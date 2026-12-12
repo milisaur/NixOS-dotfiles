@@ -11,6 +11,7 @@
     {
       ankylosaurus = {
         screen = "S24F350";
+        center = "HP 27o";
         anchor = "top right";
         offset = "${toString (p.gap.outer * 2)}px";
       };
@@ -20,6 +21,7 @@
     }
     or {
       screen = "0";
+      center = "0";
       anchor = "center";
       offset = "0px";
     };
@@ -56,8 +58,24 @@
         --arg ${lib.escapeShellArg "offset=${placement.offset}"}
     '';
   };
+
+  ewwAnkommen = pkgs.writeShellApplication {
+    name = "eww-ankommen";
+    runtimeInputs = [pkgs.eww];
+    text = ''
+      dir="$HOME/.config/eww-uni"
+      case "''${1:-open}" in
+        open)
+          eww -c "$dir" open ankommen --arg ${lib.escapeShellArg "screen=${placement.center}"}
+          ;;
+        close)
+          eww -c "$dir" close ankommen
+          ;;
+      esac
+    '';
+  };
 in {
-  home.packages = [pkgs.eww sysinfoScript powerScript statsScript ewwDesktop];
+  home.packages = [pkgs.eww sysinfoScript powerScript statsScript ewwDesktop ewwAnkommen];
 
   xdg.configFile."eww/eww.yuck".source = ./eww/eww.yuck;
 
@@ -147,14 +165,46 @@ in {
     .metric-rate {
       min-width: 120px;
     }
+
+    .arrival {
+      padding: 32px 64px 40px 64px;
+      background-color: rgba(${p.bg}, ${toString p.opacity.terminal});
+      border: ${toString p.border}px solid ${p.accent};
+      border-image: linear-gradient(45deg, ${p.accent}, ${p.accentLight}) 1;
+      border-radius: 0;
+    }
+
+    .arrival-title {
+      font-size: ${toString p.fontSize.ui}px;
+      letter-spacing: 6px;
+      color: ${p.subtext};
+    }
+
+    .arrival-time {
+      font-size: 120px;
+      font-weight: 700;
+      color: ${p.text};
+    }
+
+    .arrival-bar trough {
+      min-width: 400px;
+      min-height: ${toString p.border}px;
+      margin-top: 12px;
+      background-color: ${p.surfaceBright};
+    }
+
+    .arrival-bar progress {
+      min-height: ${toString p.border}px;
+      background-image: linear-gradient(90deg, ${p.accent}, ${p.accentLight});
+    }
   '';
 
   xdg.configFile."eww-uni/eww.yuck".source = ./eww/eww.yuck;
 
   xdg.configFile."eww-uni/eww.scss".text =
     builtins.replaceStrings
-    [p.accent]
-    [p.blue]
+    [p.accent p.accentLight]
+    [p.blue p.cyan]
     config.xdg.configFile."eww/eww.scss".text;
 
   wayland.windowManager.hyprland.extraConfig = ''

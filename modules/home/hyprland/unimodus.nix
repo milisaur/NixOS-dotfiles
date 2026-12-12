@@ -29,29 +29,70 @@
     name = "uniraum";
     runtimeInputs = with pkgs; [libnotify xdg-utils coreutils];
     text = ''
-      minuten="''${1:-7}"
-      ende_datei="$XDG_RUNTIME_DIR/uniraum-ende"
+      ankommen="''${1:-7}"
+      block="''${2:-50}"
+      ankommen_datei="$XDG_RUNTIME_DIR/uniraum-ankommen"
+      block_datei="$XDG_RUNTIME_DIR/uniraum-block"
       ziel="$HOME/.config/uniraum/naechstes"
 
+      laeuft() {
+        local ende
+        [[ -f "$1" ]] || return 1
+        read -r ende _ < "$1"
+        (( ende > $(date +%s) ))
+      }
+
       if [[ ! -f "$XDG_RUNTIME_DIR/unimodus" ]]; then
-        notify-send "Uni" "Erst in den Uni-Modus wechseln"
+        notify-send "Uni" "Switch to uni mode first"
         exit 0
       fi
 
-      if [[ -f "$ende_datei" ]] && (( $(cat "$ende_datei") > $(date +%s) )); then
-        notify-send "Uni" "Ankommen läuft schon"
+      if laeuft "$ankommen_datei" || laeuft "$block_datei"; then
+        notify-send "Uni" "A block is already running"
         exit 0
       fi
 
-      echo $(( $(date +%s) + minuten * 60 )) > "$ende_datei"
-      notify-send "Uni" "Ankommen: $minuten Minuten"
-      sleep "$((minuten * 60))"
-      rm -f "$ende_datei"
+      jetzt=$(date +%s)
+      echo "$(( jetzt + ankommen * 60 )) $jetzt" > "$ankommen_datei"
+      eww-ankommen open || true
+      sleep "$((ankommen * 60))"
+      eww-ankommen close || true
+      rm -f "$ankommen_datei"
+
       notify-send -u critical "Uni" "Studytime"
-
       if [[ -s "$ziel" ]]; then
         xdg-open "$(head -n 1 "$ziel")" &
       fi
+
+      jetzt=$(date +%s)
+      echo "$(( jetzt + block * 60 )) $jetzt" > "$block_datei"
+      sleep "$((block * 60))"
+      rm -f "$block_datei"
+      notify-send -u critical "Uni" "Block done"
+    '';
+  };
+
+  uniraumCountdown = pkgs.writeShellApplication {
+    name = "uniraum-countdown";
+    runtimeInputs = [pkgs.coreutils];
+    text = ''
+      datei="$XDG_RUNTIME_DIR/uniraum-ankommen"
+      rest=0
+      anteil=0
+
+      if [[ -f "$datei" ]]; then
+        read -r ende start < "$datei"
+        rest=$(( ende - $(date +%s) ))
+        gesamt=$(( ende - start ))
+        if (( rest < 0 )); then
+          rest=0
+        fi
+        if (( gesamt > 0 )); then
+          anteil=$(( rest * 100 / gesamt ))
+        fi
+      fi
+
+      printf '{"time":"%02d:%02d","perc":%d}\n' $((rest / 60)) $((rest % 60)) "$anteil"
     '';
   };
 
@@ -59,12 +100,13 @@
     name = "uniraum-status";
     runtimeInputs = [pkgs.coreutils];
     text = ''
-      ende_datei="$XDG_RUNTIME_DIR/uniraum-ende"
+      datei="$XDG_RUNTIME_DIR/uniraum-block"
 
-      if [[ -f "$ende_datei" ]]; then
-        rest=$(( $(cat "$ende_datei") - $(date +%s) ))
+      if [[ -f "$datei" ]]; then
+        read -r ende _ < "$datei"
+        rest=$(( ende - $(date +%s) ))
         if (( rest > 0 )); then
-          printf '󰔛  Ankommen %02d:%02d\n' $((rest / 60)) $((rest % 60))
+          printf '󰔛  %02d:%02d\n' $((rest / 60)) $((rest % 60))
           exit 0
         fi
       fi
@@ -89,7 +131,7 @@
       wallpaper="$HOME/.local/share/wallpapers/uni/uni.png"
 
       if [[ -f "$state" ]]; then
-        rm -f "$state" "$XDG_RUNTIME_DIR/uniraum-ende"
+        rm -f "$state" "$XDG_RUNTIME_DIR/uniraum-ankommen" "$XDG_RUNTIME_DIR/uniraum-block"
         pkill -x uniraum || true
         hyprctl reload
         wallpaper-control restore || true
@@ -100,7 +142,7 @@
         hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'
-        notify-send "Uni-Modus" "aus"
+        notify-send "Uni mode" "off"
       else
         touch "$state"
         hyprctl eval 'hl.config({ general = { col = { active_border = { colors = { "rgb(${hex p.blue})", "rgb(${hex p.cyan})" }, angle = 45 }, inactive_border = "rgb(${hex p.mutedDark})" }, gaps_out = 20 }, decoration = { rounding = 0 } })'
@@ -114,12 +156,12 @@
         hyprctl dispatch 'hl.dsp.focus({ workspace = 13 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 12 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 11 })'
-        notify-send "Uni-Modus" "an"
+        notify-send "Uni mode" "on"
       fi
     '';
   };
 in {
-  home.packages = [ws uniraum uniraumStatus unimodus];
+  home.packages = [ws uniraum uniraumCountdown uniraumStatus unimodus];
 
   wayland.windowManager.hyprland.extraConfig =
     ''
