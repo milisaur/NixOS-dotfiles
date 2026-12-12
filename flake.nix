@@ -81,6 +81,7 @@
       ankylosaurus = mkHost "ankylosaurus";
       spinosaurus = mkHost "spinosaurus";
       serversaurus = mkHost "serversaurus";
+      compsognathus = mkHost "compsognathus";
     };
   };
 }

@@ -1,6 +1,6 @@
 # NixOS-dotfiles
 
-My NixOS configuration for three machines, built with flakes and Home Manager.
+My NixOS configuration for four machines, built with flakes and Home Manager.
 
 System and user config live in one repo. Everything shared is a module, and each host only imports what it needs.
 
@@ -10,13 +10,14 @@ In daily use and changing all the time. It is built for my hardware, so it will 
 
 ## Machines
 
-All hosts are named after dinosaurs. `serversaurus` is the one that never sleeps.
+All hosts are named after dinosaurs. `serversaurus` is the one that never sleeps. `compsognathus` is the smallest and the oldest.
 
-| Host           | Purpose                                                       |
-| -------------- | ------------------------------------------------------------- |
-| `ankylosaurus` | Gaming desktop. Four monitors, because three were not enough. |
-| `spinosaurus`  | University and development laptop                             |
-| `serversaurus` | Home server for movies, shows and music. No monitor at all.   |
+| Host            | Purpose                                                       |
+| --------------- | ------------------------------------------------------------- |
+| `ankylosaurus`  | Gaming desktop. Four monitors, because three were not enough. |
+| `spinosaurus`   | University and development laptop                             |
+| `serversaurus`  | Home server for movies, shows and music. No monitor at all.   |
+| `compsognathus` | Dell Latitude E6500 from 2008. Test machine, terminal only.   |
 
 ## Features
 
@@ -85,10 +86,11 @@ Format:
 nix fmt
 ```
 
-The server has no desktop, it gets rebuilt from another machine over SSH:
+The server and the test laptop have no desktop, they get rebuilt from another machine over SSH:
 
 ```bash
 nixos-rebuild switch --flake .#serversaurus --target-host mili@serversaurus --sudo --ask-sudo-password
+nixos-rebuild switch --flake .#compsognathus --target-host mili@compsognathus --sudo --ask-sudo-password --use-substitutes
 ```
 
 ## Project Structure
@@ -98,6 +100,7 @@ NixOS-dotfiles/
 ├── assets/
 ├── hosts/
 │   ├── ankylosaurus/
+│   ├── compsognathus/
 │   ├── serversaurus/
 │   └── spinosaurus/
 ├── modules/
@@ -133,6 +136,7 @@ Wallpapers are not in the repo. They go in `~/.local/share/wallpapers/<hostname>
 - Some modules are still experimental.
 - Keyboard layout is NeoQWERTZ. Good luck finding the brackets.
 - The G-keys on my keyboard type brackets. Yes, on purpose.
+- `compsognathus` has no UEFI, so it swaps the systemd-boot from `base.nix` for GRUB.
 
 ## License
 
