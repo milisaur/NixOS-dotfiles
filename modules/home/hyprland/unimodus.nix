@@ -29,7 +29,7 @@
     name = "uniraum";
     runtimeInputs = with pkgs; [libnotify xdg-utils coreutils];
     text = ''
-      ankommen="''${1:-7}"
+      ankommen="''${1:-3}"
       block="''${2:-70}"
       ankommen_datei="$XDG_RUNTIME_DIR/uniraum-ankommen"
       block_datei="$XDG_RUNTIME_DIR/uniraum-block"

@@ -30,7 +30,7 @@
     p.subtext
     (mix p.subtext p.bg 80)
     p.accent
-    ''"${p.font}"''
+    ''"${p.fontUi}"''
     ''"${p.font}"''
   ];
 

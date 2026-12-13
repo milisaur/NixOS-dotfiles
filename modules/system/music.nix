@@ -2,7 +2,17 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  lmms = pkgs.symlinkJoin {
+    name = "lmms-pw-jack";
+    paths = [pkgs.lmms];
+    nativeBuildInputs = [pkgs.makeWrapper];
+    postBuild = ''
+      wrapProgram $out/bin/lmms \
+        --prefix LD_LIBRARY_PATH : ${pkgs.pipewire.jack}/lib
+    '';
+  };
+in {
   security.rtkit.enable = true;
 
   services.pipewire = {
@@ -10,7 +20,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
 
     extraConfig.pipewire."92-music" = {
       "context.properties" = {
@@ -70,12 +79,13 @@
   };
 
   environment.systemPackages = with pkgs; [
-    ardour
     lmms
+    ardour
     qpwgraph
     carla
+    pipewire.jack
 
-    surge-XT
+    surge-xt
     odin2
     dexed
     zynaddsubfx
