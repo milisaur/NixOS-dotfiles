@@ -6,19 +6,10 @@
     ../../../modules/system/workstation.nix
     ../../../modules/system/android.nix
     ../../../modules/system/monospace.nix
-    ../../../modules/system/llm
     ../../../modules/system/music.nix
   ];
 
   networking.hostName = "ankylosaurus";
-
-  milisaur.llm = {
-    enable = true;
-    backend = "vulkan";
-    models = ["llama3.2:3b"];
-    syncModels = true;
-    lumo.enable = true;
-  };
 
   boot.kernelModules = ["kvm-amd"];
 

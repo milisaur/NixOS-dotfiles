@@ -6,6 +6,9 @@
   home.packages = with pkgs; [
     whipper
     picard
+    cdrkit
+    xorriso
+    cdrdao
   ];
 
   xdg.configFile."whipper/whipper.conf".text = ''
