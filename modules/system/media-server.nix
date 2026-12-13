@@ -35,6 +35,7 @@
     "d /mnt/media/shows 2775 mili media -"
     "d /mnt/media/music 2775 mili media -"
     "d /mnt/media/audiobooks 2775 mili media -"
+    "d /mnt/media/podcasts 2775 mili media -"
   ];
 
   systemd.services.jellyfin.unitConfig.RequiresMountsFor = ["/mnt/media"];
