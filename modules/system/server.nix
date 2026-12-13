@@ -33,6 +33,9 @@
     git
     htop
     kitty.terminfo
+    python3
+    rsync
     smartmontools
+    tmux
   ];
 }
