@@ -9,6 +9,7 @@
     cdrkit
     xorriso
     cdrdao
+    cdparanoia
   ];
 
   xdg.configFile."whipper/whipper.conf".text = ''
