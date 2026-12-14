@@ -3,15 +3,19 @@
   pkgs,
   ...
 }: let
-  lmms = pkgs.symlinkJoin {
-    name = "lmms-pw-jack";
-    paths = [pkgs.lmms];
-    nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      wrapProgram $out/bin/lmms \
-        --prefix LD_LIBRARY_PATH : ${pkgs.pipewire.jack}/lib
-    '';
-  };
+  pwJack = pkg:
+    pkgs.symlinkJoin {
+      name = "${pkg.pname or pkg.name}-pw-jack";
+      paths = [pkg];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        for f in $out/bin/*; do
+          wrapProgram "$f" --prefix LD_LIBRARY_PATH : ${pkgs.pipewire.jack}/lib
+        done
+      '';
+    };
+  lmms = pwJack pkgs.lmms;
+  ardour = pwJack pkgs.ardour;
 in {
   security.rtkit.enable = true;
 
@@ -20,6 +24,7 @@ in {
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
+    jack.enable = true;
 
     extraConfig.pipewire."92-music" = {
       "context.properties" = {

@@ -10,6 +10,7 @@
     xorriso
     cdrdao
     cdparanoia
+    opus-tools
   ];
 
   xdg.configFile."whipper/whipper.conf".text = ''
