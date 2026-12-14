@@ -20,10 +20,16 @@
     options = ["nofail"];
   };
 
+  fileSystems."/mnt/disks/media3" = {
+    device = "/dev/disk/by-label/media3";
+    fsType = "ext4";
+    options = ["nofail"];
+  };
+
   fileSystems."/mnt/media" = {
-    device = "/mnt/disks/media1:/mnt/disks/media2";
+    device = "/mnt/disks/media1:/mnt/disks/media2:/mnt/disks/media3";
     fsType = "fuse.mergerfs";
-    depends = ["/mnt/disks/media1" "/mnt/disks/media2"];
+    depends = ["/mnt/disks/media1" "/mnt/disks/media2" "/mnt/disks/media3"];
     options = [
       "nofail"
       "allow_other"
