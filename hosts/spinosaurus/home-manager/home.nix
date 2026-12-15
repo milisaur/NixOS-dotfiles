@@ -36,6 +36,8 @@
     ../../../modules/home/cli-colors.nix
     ../../../modules/home/keyboard-layers.nix
     ../../../modules/home/jellyfin.nix
+    ../../../modules/home/swayimg.nix
+    ../../../modules/home/mpv.nix
   ];
 
   home.username = "mili";

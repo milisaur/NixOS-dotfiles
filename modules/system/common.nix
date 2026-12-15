@@ -126,6 +126,7 @@
     udiskie
     pavucontrol
     cryptsetup
+    rsync
     pkgs-unstable.joplin-desktop
     wtype
     gnome-clocks

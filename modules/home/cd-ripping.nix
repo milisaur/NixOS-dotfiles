@@ -11,6 +11,7 @@
     cdrdao
     cdparanoia
     opus-tools
+    lame
   ];
 
   xdg.configFile."whipper/whipper.conf".text = ''

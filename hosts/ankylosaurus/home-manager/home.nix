@@ -38,6 +38,7 @@
     ../../../modules/home/jellyfin.nix
     ../../../modules/home/cd-ripping.nix
     ../../../modules/home/mpv.nix
+    ../../../modules/home/swayimg.nix
   ];
 
   home.username = "mili";
