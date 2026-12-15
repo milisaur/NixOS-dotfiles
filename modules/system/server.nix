@@ -10,6 +10,7 @@
 
   users.users.mili.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKxmKYkzoeHQmzc4mPDHVUBavpPoeAVwg4iwscIYEGm9 mili@ankylosaurus"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII13lok4KBGum29r1/pBNgoM56RKU8XgEOAmMIeXbSrR milisaur@proton.me"
   ];
 
   services.tailscale.enable = true;
