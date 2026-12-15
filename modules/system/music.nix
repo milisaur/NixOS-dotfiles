@@ -86,6 +86,7 @@ in {
   environment.systemPackages = with pkgs; [
     lmms
     ardour
+    musescore
     qpwgraph
     carla
     pipewire.jack
