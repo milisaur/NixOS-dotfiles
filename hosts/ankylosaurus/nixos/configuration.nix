@@ -4,6 +4,7 @@
     ../../../modules/system/common.nix
     ../../../modules/system/desktop.nix
     ../../../modules/system/workstation.nix
+    ../../../modules/system/vpn.nix
     ../../../modules/system/android.nix
     ../../../modules/system/monospace.nix
     ../../../modules/system/music.nix
