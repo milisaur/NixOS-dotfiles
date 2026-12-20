@@ -8,6 +8,12 @@
 
   networking.hostName = "serversaurus";
 
+  fileSystems."/srv/data" = {
+    device = "/dev/disk/by-label/data";
+    fsType = "ext4";
+    options = ["nofail"];
+  };
+
   fileSystems."/mnt/disks/media1" = {
     device = "/dev/disk/by-label/media1";
     fsType = "ext4";
