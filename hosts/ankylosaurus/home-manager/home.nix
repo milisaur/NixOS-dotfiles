@@ -36,6 +36,7 @@
     ../../../modules/home/monospace.nix
     ../../../modules/home/keyboard-layers.nix
     ../../../modules/home/jellyfin.nix
+    ../../../modules/home/tidal.nix
     ../../../modules/home/cd-ripping.nix
     ../../../modules/home/mpv.nix
     ../../../modules/home/swayimg.nix
