@@ -59,23 +59,23 @@
     '';
   };
 
-  ewwAnkommen = pkgs.writeShellApplication {
-    name = "eww-ankommen";
+  ewwTimer = pkgs.writeShellApplication {
+    name = "eww-timer";
     runtimeInputs = [pkgs.eww];
     text = ''
       dir="$HOME/.config/eww-uni"
       case "''${1:-open}" in
         open)
-          eww -c "$dir" open ankommen --arg ${lib.escapeShellArg "screen=${placement.center}"}
+          eww -c "$dir" open timer --arg ${lib.escapeShellArg "screen=${placement.center}"}
           ;;
         close)
-          eww -c "$dir" close ankommen
+          eww -c "$dir" close timer
           ;;
       esac
     '';
   };
 in {
-  home.packages = [pkgs.eww sysinfoScript powerScript statsScript ewwDesktop ewwAnkommen];
+  home.packages = [pkgs.eww sysinfoScript powerScript statsScript ewwDesktop ewwTimer];
 
   xdg.configFile."eww/eww.yuck".source = ./eww/eww.yuck;
 
@@ -166,7 +166,7 @@ in {
       min-width: 120px;
     }
 
-    .arrival {
+    .timer {
       padding: 32px 64px 40px 64px;
       background-color: rgba(${p.bg}, ${toString p.opacity.terminal});
       border: ${toString p.border}px solid ${p.accent};
@@ -174,26 +174,26 @@ in {
       border-radius: 0;
     }
 
-    .arrival-title {
+    .timer-title {
       font-size: ${toString p.fontSize.ui}px;
       letter-spacing: 6px;
       color: ${p.subtext};
     }
 
-    .arrival-time {
-      font-size: 120px;
+    .timer-time {
+      font-size: 64px;
       font-weight: 700;
       color: ${p.text};
     }
 
-    .arrival-bar trough {
+    .timer-bar trough {
       min-width: 400px;
       min-height: ${toString p.border}px;
       margin-top: 12px;
       background-color: ${p.surfaceBright};
     }
 
-    .arrival-bar progress {
+    .timer-bar progress {
       min-height: ${toString p.border}px;
       background-image: linear-gradient(90deg, ${p.accent}, ${p.accentLight});
     }

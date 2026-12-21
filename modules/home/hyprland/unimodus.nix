@@ -29,9 +29,7 @@
     name = "uniraum";
     runtimeInputs = with pkgs; [libnotify xdg-utils coreutils];
     text = ''
-      ankommen="''${1:-3}"
-      block="''${2:-70}"
-      ankommen_datei="$XDG_RUNTIME_DIR/uniraum-ankommen"
+      block="''${1:-70}"
       block_datei="$XDG_RUNTIME_DIR/uniraum-block"
       ziel="$HOME/.config/uniraum/naechstes"
 
@@ -42,33 +40,32 @@
         (( ende > $(date +%s) ))
       }
 
+      if laeuft "$block_datei"; then
+        pkill -o -x uniraum || true
+        rm -f "$block_datei"
+        eww-timer close || true
+        notify-send -a uniraum "Uni" "Block stopped"
+        exit 0
+      fi
+
       if [[ ! -f "$XDG_RUNTIME_DIR/unimodus" ]]; then
-        notify-send "Uni" "Switch to uni mode first"
+        notify-send -a uniraum "Uni" "Switch to uni mode first"
         exit 0
-      fi
-
-      if laeuft "$ankommen_datei" || laeuft "$block_datei"; then
-        notify-send "Uni" "A block is already running"
-        exit 0
-      fi
-
-      jetzt=$(date +%s)
-      echo "$(( jetzt + ankommen * 60 )) $jetzt" > "$ankommen_datei"
-      eww-ankommen open || true
-      sleep "$((ankommen * 60))"
-      eww-ankommen close || true
-      rm -f "$ankommen_datei"
-
-      notify-send -u critical "Uni" "Studytime"
-      if [[ -s "$ziel" ]]; then
-        xdg-open "$(head -n 1 "$ziel")" &
       fi
 
       jetzt=$(date +%s)
       echo "$(( jetzt + block * 60 )) $jetzt" > "$block_datei"
+      eww-timer open || true
+
+      notify-send -a uniraum -u critical "Uni" "Studytime"
+      if [[ -s "$ziel" ]]; then
+        xdg-open "$(head -n 1 "$ziel")" &
+      fi
+
       sleep "$((block * 60))"
+      eww-timer close || true
       rm -f "$block_datei"
-      notify-send -u critical "Uni" "Block done"
+      notify-send -a uniraum -u critical "Uni" "Block done"
     '';
   };
 
@@ -76,7 +73,7 @@
     name = "uniraum-countdown";
     runtimeInputs = [pkgs.coreutils];
     text = ''
-      datei="$XDG_RUNTIME_DIR/uniraum-ankommen"
+      datei="$XDG_RUNTIME_DIR/uniraum-block"
       rest=0
       anteil=0
 
@@ -131,8 +128,7 @@
       wallpaper="$HOME/.local/share/wallpapers/uni/uni.png"
 
       if [[ -f "$state" ]]; then
-        rm -f "$state" "$XDG_RUNTIME_DIR/uniraum-ankommen" "$XDG_RUNTIME_DIR/uniraum-block"
-        pkill -x uniraum || true
+        rm -f "$state"
         hyprctl reload
         wallpaper-control restore || true
         pkill waybar || true
@@ -152,6 +148,9 @@
         pkill waybar || true
         setsid -f waybar -c "$HOME/.config/waybar/uni.json" -s "$HOME/.config/waybar/uni.css" >/dev/null 2>&1
         eww-desktop eww-uni || true
+        if [[ -f "$XDG_RUNTIME_DIR/uniraum-block" ]]; then
+          eww-timer open || true
+        fi
         tastatur 7daea3 || true
         hyprctl dispatch 'hl.dsp.focus({ workspace = 13 })'
         hyprctl dispatch 'hl.dsp.focus({ workspace = 12 })'

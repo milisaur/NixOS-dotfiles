@@ -14,23 +14,24 @@
                    :initial '{"time":"00:00","perc":100}'
   "uniraum-countdown")
 
-(defwindow ankommen [screen]
+(defwindow timer [screen]
   :monitor screen
-  :stacking "overlay"
+  :stacking "bottom"
   :exclusive false
   :focusable false
-  :geometry (geometry :anchor "center")
-  (arrival))
+  :geometry (geometry :anchor "bottom center"
+                      :y "40px")
+  (blocktimer))
 
-(defwidget arrival []
-  (box :class "arrival"
+(defwidget blocktimer []
+  (box :class "timer"
        :orientation "v"
        :space-evenly false
-    (label :class "arrival-title"
-           :text "SETTLE IN")
-    (label :class "arrival-time"
+    (label :class "timer-title"
+           :text "STUDY BLOCK")
+    (label :class "timer-time"
            :text {countdown.time})
-    (progress :class "arrival-bar"
+    (progress :class "timer-bar"
               :value {countdown.perc})))
 
 (defwindow desktop [host screen anchor offset]
@@ -152,3 +153,4 @@
          :text {value >= 1048576
                   ? "${arrow} ${round(value / 1048576, 1)} MB/s"
                   : "${arrow} ${round(value / 1024, 0)} kB/s"}))
+
