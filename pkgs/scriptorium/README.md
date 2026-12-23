@@ -1,3 +1,5 @@
+**v0.3.0:** See [HABITS.md](HABITS.md) for the read-only Habit Observatory, its data semantics and upgrade instructions.
+
 **v0.2.2:** See [TOMORROW.md](TOMORROW.md) for next-day preparation, separate snapshots and explicit write opt-in.
 
 # Scriptorium · v0.1.1

@@ -7,11 +7,12 @@
 
   services.scriptorium = {
     enable = true;
+    habits.enable = true;
     tomorrow.apply = true;
 
     package = pkgs.buildGoModule {
       pname = "scriptorium";
-      version = "0.2.2";
+      version = "0.3.0";
       src = ../../../pkgs/scriptorium;
       vendorHash = null;
       env.CGO_ENABLED = "1";
@@ -27,7 +28,7 @@
     habiticaUserFile = "/srv/data/scriptorium-secrets/habitica-user";
     habiticaKeyFile = "/srv/data/scriptorium-secrets/habitica-key";
 
-    apply = false;
+    apply = true;
     deleteStale = false;
     timer.enable = true;
   };

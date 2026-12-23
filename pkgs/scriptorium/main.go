@@ -39,6 +39,7 @@ type Config struct {
  CalendarURLFile  string   `json:"calendar_url_file"`
 	HabiticaUserFile string   `json:"habitica_user_file"`
 	HabiticaKeyFile  string   `json:"habitica_key_file"`
+	HabitPauseDates  []string `json:"habit_pause_dates"`
 }
 type Snapshot struct {
 	Date    string
@@ -64,6 +65,11 @@ func loadConfig(path string) (Config, error) {
 	}
 	if !namespacePattern.MatchString(c.Instance) {
 		return c, fmt.Errorf("instance must be 8–64 alphanumeric, underscore or hyphen characters")
+	}
+	for _, day := range c.HabitPauseDates {
+		if !validHabitDate(day) {
+			return c, fmt.Errorf("invalid habit pause date: %q", day)
+		}
 	}
 	return c, nil
 }
@@ -103,6 +109,10 @@ func openDB(path string) (*sql.DB, error) {
  return nil,e
  }
  if e = kompassInit(db); e != nil {
+		db.Close()
+		return nil, e
+	}
+	if e = habitsInit(db); e != nil {
 		db.Close()
 		return nil, e
 	}
@@ -251,6 +261,14 @@ func syncRun(c Config, db *sql.DB, apply, deleteStale, tomorrow bool, migration 
 		if e != nil {
 			return fmt.Errorf("writes completed but refresh failed: %w", e)
 		}
+        moved, sortErr := h.sortCalendarTodos(ctx, tasks, c.Instance, ct)
+        if sortErr != nil {
+            return fmt.Errorf("calendar writes completed; todo sorting interrupted: %w", sortErr)
+        }
+        if moved {
+            u, _, tasks, e = h.read(ctx)
+            if e != nil { return fmt.Errorf("todo sorting completed but refresh failed: %w", e) }
+        }
 		s.Tasks = tasks
 		s.Stats = u.Stats
 		s.Updated = time.Now().In(loc)
@@ -275,7 +293,7 @@ type View struct {
  Error        string
 }
 
-func webHandler(db *sql.DB) http.Handler {
+func webHandler(db *sql.DB, habitPauseDates ...string) http.Handler {
 	t := template.Must(template.New("page.html").Funcs(template.FuncMap{"clock": func(t time.Time) string { return t.Format("15:04") }, "fdate": func(t time.Time) string { return t.Format("Jan 2, 15:04 MST") }}).ParseFS(assets, "web/page.html"))
 	mux := http.NewServeMux()
 	static, _ := fs.Sub(assets, "web")
@@ -318,6 +336,7 @@ func webHandler(db *sql.DB) http.Handler {
 	mux.HandleFunc("/", render)
 	mux.HandleFunc("/dashboard", render)
 	registerKompass(mux, db)
+	registerHabits(mux, db, habitPauseDates)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -329,11 +348,11 @@ func webHandler(db *sql.DB) http.Handler {
 }
 func run() error {
 	if len(os.Args) < 2 || os.Args[1] == "--help" || os.Args[1] == "-h" {
-		fmt.Println("Scriptorium v0.2.2\nUsage: scriptorium serve|sync|context|demo|migrate -config FILE\nRun a command with -help for its options.")
+		fmt.Println("Scriptorium v0.3.0\nUsage: scriptorium serve|sync|context|habits|demo|migrate -config FILE\nRun a command with -help for its options.")
 		return nil
 	}
 	if os.Args[1] == "--version" || os.Args[1] == "version" {
-		fmt.Println("Scriptorium v0.2.2")
+		fmt.Println("Scriptorium v0.3.0")
 		return nil
 	}
 	cmd := os.Args[1]
@@ -378,6 +397,8 @@ func run() error {
 	}
 	defer db.Close()
 	switch cmd {
+	case "habits":
+		return habitCollect(c, db)
 	case "context":
  return refreshCalendarContext(c,db)
  case "sync":
@@ -402,7 +423,7 @@ func run() error {
 		if ip == nil || !ip.IsLoopback() {
 			return fmt.Errorf("listen must be loopback; use a private authenticated VPN proxy")
 		}
-		srv := &http.Server{Addr: c.Listen, Handler: webHandler(db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+		srv := &http.Server{Addr: c.Listen, Handler: webHandler(db, c.HabitPauseDates...), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 		log.Printf("Dashboard listening on http://%s", c.Listen)
 		return srv.ListenAndServe()
 	default:

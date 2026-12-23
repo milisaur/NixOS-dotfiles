@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false}'><title>Scriptorium · Today</title><link rel="stylesheet" href="/static/style.css"><script src="/static/htmx.min.js" defer></script></head>
-<body><header class="shell"><a class="brand" href="/"><span class="sigil" aria-hidden="true">S</span><span>Scriptorium</span></a><nav><a href="/kompass">Compass</a><a href="/" aria-current="page">Today</a><a href="#quests">Quests</a><a href="#sync">Sync</a></nav></header>
-<main class="shell" id="dashboard">{{template "dashboard" .}}</main><footer class="shell">Scriptorium v0.2.2 <span>Google Calendar &amp; Habitica</span></footer></body></html>
+<body><header class="shell"><a class="brand" href="/"><span class="sigil" aria-hidden="true">S</span><span>Scriptorium</span></a><nav><a href="/kompass">Compass</a><a href="/habits">Habits</a><a href="/" aria-current="page">Today</a><a href="#quests">Quests</a><a href="#sync">Sync</a></nav></header>
+<main class="shell" id="dashboard">{{template "dashboard" .}}</main><footer class="shell">Scriptorium v0.3.0 <span>Google Calendar &amp; Habitica</span></footer></body></html>
 {{define "dashboard"}}<section class="hero"><div><h1>Today</h1><p><a href="/kompass">Open Compass →</a></p><p>{{if .Empty}}No snapshot yet.{{else}}{{.Date}} · Europe/Berlin{{end}}</p></div><button hx-get="/dashboard" hx-target="#dashboard" hx-swap="innerHTML">Refresh view <span aria-hidden="true">↻</span></button></section>
 {{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
 {{if .Empty}}<section class="panel"><h2>Welcome to Scriptorium</h2><p>No snapshot has been imported. Configure your credentials and run <code>scriptorium sync -config config.json</code> to preview your first sync. Refresh this page afterwards.</p></section>{{else}}

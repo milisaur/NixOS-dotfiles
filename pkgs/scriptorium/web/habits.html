@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scriptorium · Habits</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/habits.css">
+</head>
+<body>
+<header class="shell habit-header">
+  <a class="brand" href="/"><span class="sigil" aria-hidden="true">S</span>Scriptorium</a>
+  <nav aria-label="Main navigation"><a href="/kompass">Compass</a><a href="/">Today</a><a href="/habits" aria-current="page">Habits</a></nav>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><h1>Habit Observatory</h1><p>Habitica activity, kept on your server.</p></div>
+    <a class="habit-button" href="/habits?days={{.Days}}&amp;kind={{.Kind}}&amp;tag={{.Tag}}">Refresh view ↻</a>
+  </section>
+  {{if not .Last}}
+    <section class="panel"><h2>No habit history yet</h2><p>Run <code>scriptorium habits -config config.json</code> or start the <code>scriptorium-habits.service</code> on your server. It reads Habitica and stores history locally; it does not score or change tasks.</p></section>
+  {{else}}
+    <p class="muted">Last successful import: {{.Last}} · {{.Note}}</p>
+    <div class="habit-filters" aria-label="History filters">
+      <div class="habit-filter"><span>Period</span>
+      {{range $n := (listDays)}}<a href="/habits?days={{$n}}&amp;kind={{$.Kind}}&amp;tag={{$.Tag}}" {{if eq $.Days $n}}aria-current="true"{{end}}>{{$n}}d</a>{{end}}
+      </div>
+      <div class="habit-filter"><span>Type</span>
+        <a href="/habits?days={{.Days}}&amp;tag={{.Tag}}" {{if eq .Kind ""}}aria-current="true"{{end}}>All</a>
+        <a href="/habits?days={{.Days}}&amp;kind=daily&amp;tag={{.Tag}}" {{if eq .Kind "daily"}}aria-current="true"{{end}}>Dailies</a>
+        <a href="/habits?days={{.Days}}&amp;kind=habit&amp;tag={{.Tag}}" {{if eq .Kind "habit"}}aria-current="true"{{end}}>Habits</a>
+      </div>
+      <div class="habit-filter"><span>Tag</span>
+        <a href="/habits?days={{.Days}}&amp;kind={{.Kind}}" {{if eq .Tag ""}}aria-current="true"{{end}}>All tags</a>
+        {{range .Tags}}<a href="/habits?days={{$.Days}}&amp;kind={{$.Kind}}&amp;tag={{.}}" {{if eq $.Tag .}}aria-current="true"{{end}}>{{.}}</a>{{end}}
+      </div>
+    </div>
+    <section class="metrics habit-metrics" aria-label="Selected window totals">
+      <article><small>OBSERVED DAILIES</small><strong>{{.Rate}}</strong><span class="muted">{{.Done}} / {{.Due}} due observations checked</span></article>
+      <article><small>REPORTED POSITIVE CLICKS</small><strong>{{if .PositiveRecords}}+{{.Positive}}{{else}}—{{end}}</strong><span class="muted">{{.PositiveRecords}} recorded task-days</span></article>
+      <article><small>REPORTED NEGATIVE CLICKS</small><strong>{{if .NegativeRecords}}−{{.Negative}}{{else}}—{{end}}</strong><span class="muted">{{.NegativeRecords}} recorded task-days</span></article>
+      <article><small>ACTIVE TASKS</small><strong>{{.Active}}</strong><span class="muted">in this selection</span></article>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><h2>Activity history</h2><small>{{.Days}} days · newest first</small></div>
+      <p class="muted">Dailies show their last verified observation for each Habitica day. Older Daily check events and Habit click counts use the record's Berlin date. Blank days are unknown, not failures.</p>
+      {{if .Rows}}
+      <div class="habit-legend" aria-label="Cell legend">
+        <span><i class="habit-key done">✓</i> Checked</span>
+        <span><i class="habit-key open">○</i> Not checked when observed</span>
+        <span><i class="habit-key off">–</i> Not due / pause</span>
+        <span><i class="habit-key reported">✓*</i> Historical check event</span>
+        <span><i class="habit-key unknown">·</i> Unknown</span>
+        <span><i class="habit-key positive">+</i> Positive clicks</span>
+        <span><i class="habit-key negative">−</i> Negative clicks</span>
+      </div>
+      <div class="habit-scroll" tabindex="0" role="region" aria-label="Scrollable history table">
+        <table class="habit-table">
+          <thead><tr><th scope="col">Task</th><th scope="col">Period summary</th>{{range .Dates}}<th scope="col" title="{{.Key}}{{if .Paused}} · Planned Daily pause{{end}}">{{.Label}}</th>{{end}}</tr></thead>
+          <tbody>
+          {{range .Rows}}
+            <tr>
+              <th scope="row"><span class="habit-title">{{.Title}}</span><small>{{if eq .Kind "daily"}}Daily{{else}}Habit{{end}}{{if not .Active}} · Archived{{end}}{{range .Tags}} · {{.}}{{end}}</small></th>
+              <td class="habit-total">{{if eq .Kind "daily"}}{{if .Due}}{{.Done}} / {{.Due}} observed{{else}}—{{end}}{{if .Reported}}<small>{{.Reported}} historical check days</small>{{end}}{{if and .Active .Streak.Valid}}<small>{{.Streak.Int64}} Habitica streak</small>{{end}}{{else}}{{if .PositiveDays}}+{{.Positive}}{{else}}+?{{end}} / {{if .NegativeDays}}−{{.Negative}}{{else}}−?{{end}}<small>{{.Recorded}} record days</small>{{end}}</td>
+              {{range .Cells}}<td><span class="habit-cell {{.Status}}" title="{{.Tooltip}}" aria-label="{{.Tooltip}}">{{.Label}}</span></td>{{end}}
+            </tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}<p>No tasks match these filters.</p>{{end}}
+      <p class="muted">This is an observation rate, not a final compliance score: late completion, undone tasks, missing syncs, or delayed Habitica resets can change what was observed. Paused and unknown Daily cells are excluded. Historical check events are not included in the observed Daily rate. Click counts may be incomplete; multiple entries on the same Berlin date use the latest record, not a sum. No value-based reconstruction is performed.</p>
+    </section>
+  {{end}}
+  <p><a href="https://habitica.com/" target="_blank" rel="noopener noreferrer">Manage tasks in Habitica ↗</a></p>
+</main>
+<footer class="shell">Scriptorium v0.3.0 <span>Private · read-only Habitica analytics</span></footer>
+</body>
+</html>

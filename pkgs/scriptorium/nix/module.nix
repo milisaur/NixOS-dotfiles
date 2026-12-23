@@ -10,6 +10,7 @@ let
     calendar_sources_dir = "/var/lib/scriptorium/calendar-sources";
     quest_tag = cfg.questTag;
     meal_titles = cfg.mealTitles;
+    habit_pause_dates = cfg.habits.pauseDates;
   });
   hardening = {
     User = "scriptorium";
@@ -56,6 +57,10 @@ in {
     moodactylImport = {
       enable = lib.mkOption { type = lib.types.bool; default = false; description = "Import an existing Moodactyl CSV/JSON export file locally every 15 minutes. Requires a separately configured private export transport."; };
       file = lib.mkOption { type = lib.types.str; default = "/srv/data/moodactyl-inbox/export.json"; description = "Absolute runtime export file readable by the scriptorium service user; not a Nix store secret."; };
+    };
+    habits = {
+      enable = lib.mkOption { type = lib.types.bool; default = false; description = "Collect private Habitica habit/daily analytics (read-only network requests)."; };
+      pauseDates = lib.mkOption { type = lib.types.listOf lib.types.str; default = []; description = "Berlin/Habitica day labels (YYYY-MM-DD) excluded from Daily analytics; no Habitica changes."; };
     };
     timer.enable = lib.mkOption { type = lib.types.bool; default = true; };
   };
@@ -114,6 +119,33 @@ in {
         OnCalendar = "*-*-* 20:05:00 Europe/Berlin";
         Persistent = false;
         Unit = "scriptorium-tomorrow.service";
+      };
+    };
+    systemd.services.scriptorium-habits = lib.mkIf cfg.habits.enable {
+      description = "Scriptorium private Habit Observatory collection";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      unitConfig = (lib.filterAttrs (name: _: builtins.elem name [ "RequiresMountsFor" "ConditionPathIsMountPoint" ]) config.systemd.services.scriptorium-sync.unitConfig) // {
+        RequiresMountsFor = config.systemd.services.scriptorium-sync.unitConfig.RequiresMountsFor or "/var/lib/scriptorium";
+      };
+      serviceConfig = hardening // {
+        Type = "oneshot";
+        LoadCredential = [
+          "habitica-user:${cfg.habiticaUserFile}"
+          "habitica-key:${cfg.habiticaKeyFile}"
+        ];
+        ExecStart = "${lib.getExe package} habits -config ${settings}";
+        TimeoutStartSec = "3min";
+      };
+    };
+    systemd.timers.scriptorium-habits = lib.mkIf (cfg.habits.enable && cfg.timer.enable) {
+      description = "Collect local Habit Observatory history";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "*-*-* *:15,45:00 Europe/Berlin";
+        OnBootSec = "3min";
+        Persistent = true;
+        Unit = "scriptorium-habits.service";
       };
     };
     systemd.services.scriptorium-context = {

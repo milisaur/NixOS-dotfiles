@@ -8,7 +8,7 @@
     packages = eachSystem (system: let pkgs = import nixpkgs { inherit system; }; in {
       default = pkgs.buildGoModule {
         pname = "scriptorium";
-        version = "0.2.2";
+        version = "0.3.0";
         src = pkgs.lib.cleanSource self;
         vendorHash = null;
         env.CGO_ENABLED = "1";
