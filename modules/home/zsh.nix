@@ -38,12 +38,18 @@ in {
       zstyle ':vcs_info:git:*' formats ' %F{${p.blue}} %b%f'
       zstyle ':vcs_info:git:*' actionformats ' %F{${p.warning}} %b|%a%f'
 
-      precmd() {
+          precmd() {
         vcs_info
+
+        if [[ -n "$IN_NIX_SHELL" ]]; then
+          nix_shell_info='%F{${p.blue}}❄ nix%f '
+        else
+          nix_shell_info=""
+        fi
       }
 
       setopt PROMPT_SUBST
-      PROMPT='%F{${p.subtextDim}}%n@%m%f %F{${p.accent}}%~%f''${vcs_info_msg_0_}
+      PROMPT='$nix_shell_info%F{${p.subtextDim}}%n@%m%f %F{${p.accent}}%~%f''${vcs_info_msg_0_}
       %F{${p.subtext}}❯%f '
 
       # ----- Core Options -----
