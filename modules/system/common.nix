@@ -25,6 +25,7 @@
 
   services.udisks2.enable = true;
   services.gvfs.enable = true;
+  systemd.services.home-manager-mili.environment.GIO_USE_VFS = "local";
 
   services.xserver.xkb = {
     layout = "de";
