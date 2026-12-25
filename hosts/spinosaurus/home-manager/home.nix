@@ -39,6 +39,7 @@
     ../../../modules/home/tidal.nix
     ../../../modules/home/swayimg.nix
     ../../../modules/home/mpv.nix
+    ../../../modules/home/git.nix
   ];
 
   home.username = "mili";

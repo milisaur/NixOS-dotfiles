@@ -40,6 +40,7 @@
     ../../../modules/home/cd-ripping.nix
     ../../../modules/home/mpv.nix
     ../../../modules/home/swayimg.nix
+    ../../../modules/home/git.nix
   ];
 
   home.username = "mili";
