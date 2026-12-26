@@ -42,6 +42,7 @@
 
   services.printing.enable = true;
   services.printing.drivers = with pkgs; [
+    brlaser
     epson-escpr
     gutenprint
   ];
@@ -52,8 +53,8 @@
     openFirewall = true;
   };
 
-  #hardware.sane.enable = true;
-  #hardware.sane.extraBackends = with pkgs; [epkowa];
+  hardware.sane.enable = true;
+  hardware.sane.extraBackends = [pkgs.sane-airscan];
   services.ipp-usb.enable = true;
 
   hardware.graphics.enable = true;
@@ -69,7 +70,7 @@
   };
 
   users.users.mili = {
-    extraGroups = ["video" "libvirtd" "kvm"];
+    extraGroups = ["video" "libvirtd" "kvm" "scanner" "lp"];
     packages = with pkgs; [kdePackages.kate];
   };
 
@@ -103,6 +104,7 @@
   environment.systemPackages = with pkgs; [
     # Images
     swayimg
+    simple-scan
     # File manager
     thunar
     tumbler
