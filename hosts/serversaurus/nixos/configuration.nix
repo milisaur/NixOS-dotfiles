@@ -5,6 +5,7 @@
     ../../../modules/system/server.nix
     ../../../modules/system/media-server.nix
     ./scriptorium.nix
+    ./accord.nix
   ];
 
   networking.hostName = "serversaurus";
