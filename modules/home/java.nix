@@ -30,7 +30,7 @@
   perVersion = f: pkgs.lib.flatten (pkgs.lib.mapAttrsToList f jdks);
 in {
   home.packages =
-    [pkgs.jdk25]
+    [pkgs.jdk25 pkgs.eclipses.eclipse-java]
     ++ perVersion tools
     ++ perVersion (version: jdk: [(shell version jdk)]);
 
